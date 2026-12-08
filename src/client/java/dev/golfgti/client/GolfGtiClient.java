@@ -51,6 +51,12 @@ public class GolfGtiClient implements ClientModInitializer {
 		EntityModelLayerRegistry.registerModelLayer(dev.golfgti.client.render.CitizenModel.LAYER, dev.golfgti.client.render.CitizenModel::data);
 		// Over the game's own: the people of the villages are people
 		EntityRendererRegistry.register(net.minecraft.entity.EntityType.VILLAGER, dev.golfgti.client.render.CitizenRenderer::new);
+		ClientPlayNetworking.registerGlobalReceiver(dev.golfgti.net.OpenLockPayload.ID, (payload, context) -> context.client().setScreen(new LockScreen(payload.pos(), payload.mask())));
+		ClientPlayNetworking.registerGlobalReceiver(dev.golfgti.net.LockStatePayload.ID, (payload, context) -> {
+			if (context.client().currentScreen instanceof LockScreen lock) {
+				lock.answer(payload);
+			}
+		});
 		ClientPlayNetworking.registerGlobalReceiver(dev.golfgti.net.OpenInterrogationPayload.ID, (payload, context) -> context.client().setScreen(new InterrogationScreen(payload.villager(), payload.may())));
 		ClientPlayNetworking.registerGlobalReceiver(dev.golfgti.net.OpenHoldupPayload.ID, (payload, context) -> context.client().setScreen(new HoldupScreen(payload.villager(), payload.may())));
 		ClientPlayNetworking.registerGlobalReceiver(dev.golfgti.net.OpenCourtPayload.ID, (payload, context) -> context.client().setScreen(new CourtScreen(payload.villager(), payload.liking(), payload.state())));

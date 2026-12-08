@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "golfgti:dealer_desk"
+    "golfgti:dealer_desk",
+    "golfgti:teller_window"
   ]
 }

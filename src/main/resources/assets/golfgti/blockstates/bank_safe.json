@@ -1,0 +1,64 @@
+{
+ "variants": {
+  "facing=north,state=locked": {
+   "model": "golfgti:block/bank_safe_locked",
+   "y": 180
+  },
+  "facing=north,state=open": {
+   "model": "golfgti:block/bank_safe_open",
+   "y": 180
+  },
+  "facing=north,state=empty": {
+   "model": "golfgti:block/bank_safe_empty",
+   "y": 180
+  },
+  "facing=north,state=blown": {
+   "model": "golfgti:block/bank_safe_blown",
+   "y": 180
+  },
+  "facing=east,state=locked": {
+   "model": "golfgti:block/bank_safe_locked",
+   "y": 270
+  },
+  "facing=east,state=open": {
+   "model": "golfgti:block/bank_safe_open",
+   "y": 270
+  },
+  "facing=east,state=empty": {
+   "model": "golfgti:block/bank_safe_empty",
+   "y": 270
+  },
+  "facing=east,state=blown": {
+   "model": "golfgti:block/bank_safe_blown",
+   "y": 270
+  },
+  "facing=south,state=locked": {
+   "model": "golfgti:block/bank_safe_locked"
+  },
+  "facing=south,state=open": {
+   "model": "golfgti:block/bank_safe_open"
+  },
+  "facing=south,state=empty": {
+   "model": "golfgti:block/bank_safe_empty"
+  },
+  "facing=south,state=blown": {
+   "model": "golfgti:block/bank_safe_blown"
+  },
+  "facing=west,state=locked": {
+   "model": "golfgti:block/bank_safe_locked",
+   "y": 90
+  },
+  "facing=west,state=open": {
+   "model": "golfgti:block/bank_safe_open",
+   "y": 90
+  },
+  "facing=west,state=empty": {
+   "model": "golfgti:block/bank_safe_empty",
+   "y": 90
+  },
+  "facing=west,state=blown": {
+   "model": "golfgti:block/bank_safe_blown",
+   "y": 90
+  }
+ }
+}

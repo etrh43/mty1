@@ -23,8 +23,9 @@ class LooksModelsTest {
 	private static final Path ASSETS = Path.of("src/main/resources/assets/golfgti");
 	private static final List<String> ITEMS = List.of("restraints", "blindfold", "gag", "clamps", "wax_candle", "wax_candle_b", "wax_candle_c", "camera", "camera_off", "tape",
 			"collar", "leash", "rope", "protection_ledger", "protection_ledger_open", "warning_placard", "ransom_note", "lighter", "lighter_lit_a", "lighter_lit_b", "molotov",
-			"molotov_lit_a", "molotov_lit_b", "plate_carrier", "ballistic_helmet");
-	private static final List<String> BLOCKS = List.of("st_andrews_cross", "stocks", "interrogation_chair", "stash");
+			"molotov_lit_a", "molotov_lit_b", "plate_carrier", "ballistic_helmet", "lockpick");
+	private static final List<String> BLOCKS = List.of("st_andrews_cross", "stocks", "interrogation_chair", "stash", "bank_safe_locked", "bank_safe_open", "bank_safe_empty",
+			"bank_safe_blown", "teller_window", "deposit_boxes", "bank_sign");
 
 	private static void check(String kind, String name) throws IOException {
 		Path model = ASSETS.resolve("models").resolve(kind).resolve(name + ".json");

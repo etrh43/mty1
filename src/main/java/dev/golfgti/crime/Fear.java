@@ -8,7 +8,9 @@ public final class Fear {
 	public enum Act {
 		BEATING(3), WOUNDING(5), KILLING(9), KIDNAP(9), ARSON(10), VANDALISM(2), TORTURE(5), DISPLAY(4),
 		/** Villagers ordered about out of fear. */
-		COMMAND(2);
+		COMMAND(2),
+		/** The bank robbed: its safe picked, emptied or blown. */
+		ROBBERY(6);
 
 		public final int weight;
 

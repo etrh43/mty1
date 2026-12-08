@@ -36,7 +36,8 @@ public final class ItemFx {
 	public static void register() {
 		for (Item item : new Item[] {Kink.RESTRAINTS, Kink.BLINDFOLD, Kink.GAG_ITEM, Kink.CLAMPS_ITEM, Kink.CANDLE, Filming.CAMERA, Filming.TAPE, GolfGti.COLLAR,
 				GolfGti.LEASH, Crime.ROPE, Crime.LEDGER, Crime.PLACARD, Crime.RANSOM_NOTE, Kink.CROSS_ITEM, Kink.STOCKS_ITEM, Crime.INTERROGATION_CHAIR_ITEM,
-				dev.golfgti.combat.BodyArmor.PLATE_CARRIER, dev.golfgti.combat.BodyArmor.BALLISTIC_HELMET}) {
+				dev.golfgti.combat.BodyArmor.PLATE_CARRIER, dev.golfgti.combat.BodyArmor.BALLISTIC_HELMET, dev.golfgti.crime.Bank.LOCKPICK, dev.golfgti.crime.Bank.SAFE_ITEM,
+				dev.golfgti.crime.Bank.TELLER_WINDOW_ITEM, dev.golfgti.crime.Bank.DEPOSIT_BOXES_ITEM, dev.golfgti.crime.Bank.SIGN_ITEM}) {
 			TIPPED.add(item);
 		}
 		ModelPredicateProviderRegistry.register(Filming.CAMERA, GolfGti.id("blink"), (stack, world, entity, seed) -> entity != null && time() / 10 % 2 == 1 ? 1f : 0f);

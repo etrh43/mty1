@@ -19,7 +19,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", 
 DATA_VERSION = 3955  # 1.21.1
 
 # name of the structure template -> its size
-SIZES = {"dealership": (17, 12, 13), "customs": (16, 12, 13), "vanilla_unicorn": (17, 12, 13), "vanilla_unicorn_vip": (17, 4, 13)}
+SIZES = {"bank": (17, 12, 13), "dealership": (17, 12, 13), "customs": (16, 12, 13), "vanilla_unicorn": (17, 12, 13), "vanilla_unicorn_vip": (17, 4, 13)}
 # A cellar's template is placed this far below its building's (Village.CELLAR_DEPTH); its plan is written in the building's heights
 DEPTH = {"vanilla_unicorn_vip": 4}
 
@@ -197,6 +197,115 @@ def forecourt(p, x1, zmax):
     pal = p.pal
     p.fill(0, x1, 0, 0, 0, zmax, pal["paving"])
     # kerb-line stripe along the street edge is left out so the street joins flush
+
+
+# The bank's own masonry by village type: its walls, the columns of its porch and the beam they carry, the dark square of its floor
+BANK = {
+    "minecraft:plains": dict(stone="minecraft:stone_bricks", column="minecraft:quartz_pillar", beam="minecraft:chiseled_quartz_block", dark="minecraft:polished_blackstone"),
+    "minecraft:desert": dict(stone="minecraft:smooth_sandstone", column="minecraft:cut_sandstone", beam="minecraft:chiseled_sandstone", dark="minecraft:brown_terracotta"),
+    "minecraft:savanna": dict(stone="minecraft:stone_bricks", column="minecraft:stripped_acacia_log", beam="minecraft:white_terracotta", dark="minecraft:polished_blackstone"),
+    "minecraft:snowy": dict(stone="minecraft:stone_bricks", column="minecraft:quartz_pillar", beam="minecraft:chiseled_quartz_block", dark="minecraft:polished_deepslate"),
+    "minecraft:taiga": dict(stone="minecraft:stone_bricks", column="minecraft:stripped_spruce_log", beam="minecraft:dark_oak_planks", dark="minecraft:polished_deepslate"),
+}
+PANE = {"north": "false", "south": "false", "east": "false", "west": "false", "waterlogged": "false"}
+
+
+def bank(pal):
+    """The bank: a columned porch on the street, a public hall with benches and writing desks, a counter under a brass grille with
+    a gate in it, the clerks' side behind, and at the back a strongroom behind an iron door, lined with deposit boxes round the safe.
+
+    The safe faces the hall (west). The two clerks stand four blocks before it and two to either side, which is where the
+    game looks for them too (Lockwork.post, checked by BankLayoutTest)."""
+    p = Plan("bank", pal)
+    b = BANK[pal["village"]]
+    X0, X1, Z0, Z1 = 3, 15, 1, 11
+    VAULT = "minecraft:polished_deepslate"
+    axis = lambda block: {"axis": "y"} if block.endswith(("_log", "_pillar")) else None
+    forecourt(p, 2, 12)
+    # the porch: a step of the hall's own floor, four columns, the beam over them, a lantern each side of the way in
+    p.fill(1, 2, 0, 0, Z0, Z1, pal["floor"])
+    for z in (1, 4, 8, 11):
+        for y in (1, 2, 3):
+            p.put(2, y, z, b["column"], axis(b["column"]))
+    p.fill(2, 2, 4, 4, Z0, Z1, b["beam"])
+    p.lantern(2, 3, 5, True); p.lantern(2, 3, 7, True)
+    # the shell: masonry on a footing, framed at the corners
+    p.fill(X0, X1, 0, 0, Z0, Z1, pal["base"])
+    p.fill(X0, X1, 1, 4, Z0, Z0, b["stone"]); p.fill(X0, X1, 1, 4, Z1, Z1, b["stone"])
+    p.fill(X0, X0, 1, 4, Z0, Z1, b["stone"]); p.fill(X1, X1, 1, 4, Z0, Z1, b["stone"])
+    for x, z in ((X0, Z0), (X0, Z1), (X1, Z0), (X1, Z1)):
+        p.log(x, 1, 4, z)
+    p.clear(X0 + 1, X1 - 1, 1, 4, Z0 + 1, Z1 - 1)
+    # the front: the door between two pairs of tall windows, a band of trim over them
+    p.door(X0, 1, 6, "west")
+    for z in (3, 4, 8, 9):
+        for y in (2, 3):
+            p.put(X0, y, z, "minecraft:glass_pane", PANE)
+    for z in range(Z0 + 1, Z1):
+        p.put(X0, 4, z, pal["trim"])
+    for z in (Z0, Z1):
+        for x in (5, 7):
+            for y in (2, 3):
+                p.put(x, y, z, "minecraft:glass_pane", PANE)
+        p.put(10, 3, z, "minecraft:iron_bars", PANE)
+    roof(p, X0, X1, Z0, Z1, 4)
+    p.decor(1, 4, 6, "bank_sign")
+    # the hall: a chequered floor, a runner from the door to the gate, benches, writing desks, plants, lights
+    for x in range(4, 9):
+        for z in range(2, 11):
+            p.put(x, 0, z, pal["floor"] if (x + z) % 2 else b["dark"])
+    p.fill(4, 8, 1, 1, 6, 6, pal["carpet"])
+    for x in (5, 6, 7):
+        p.stairs(x, 1, 2, "north", block=pal["counter_stair"])
+        p.stairs(x, 1, 10, "south", block=pal["counter_stair"])
+    plant = "minecraft:potted_cactus" if pal["village"] == "minecraft:desert" else "minecraft:potted_fern"
+    p.put(4, 1, 2, plant); p.put(4, 1, 10, plant)
+    for z in (4, 8):
+        p.put(4, 1, z, "minecraft:lectern", {"facing": "east", "has_book": "false", "powered": "false"})
+        p.lantern(6, 4, z, True)
+    p.put(6, 4, 6, "minecraft:chain", {"axis": "y", "waterlogged": "false"})
+    p.lantern(6, 3, 6, True)
+    # the counter: six windows under the grille, a post with a lamp at each end, the gate in the middle
+    for z in (3, 4, 5, 7, 8, 9):
+        p.decor(9, 1, z, "teller_window", "west")
+    for z in (2, 10):
+        p.put(9, 1, z, pal["counter"])
+        p.lantern(9, 2, z, False)
+    gate = "minecraft:jungle_fence_gate" if pal["fence"].endswith("_wall") else pal["fence"] + "_gate"
+    p.put(9, 1, 6, gate, {"facing": "west", "in_wall": "false", "open": "false", "powered": "false"})
+    # the clerks' side: a boarded floor, shelves of ledgers at either end, lights
+    p.fill(9, 11, 0, 0, 2, 10, pal["counter"])
+    for z in (2, 10):
+        for x in (10, 11):
+            p.put(x, 1, z, "minecraft:bookshelf"); p.put(x, 2, z, "minecraft:bookshelf")
+    for z in (4, 8):
+        p.lantern(10, 4, z, True)
+    # the strongroom: two blocks of stone to either side of it, an iron door in an iron frame, a button for it on the clerks' side
+    p.fill(12, 14, 1, 4, 2, 10, VAULT)
+    p.fill(12, 14, 0, 0, 2, 10, "minecraft:smooth_stone")
+    p.clear(13, 13, 1, 3, 4, 8)
+    for y in (1, 2, 3):
+        p.put(12, y, 5, "minecraft:iron_block"); p.put(12, y, 7, "minecraft:iron_block")
+    p.put(12, 3, 6, "minecraft:iron_block")
+    for y, half in ((1, "lower"), (2, "upper")):
+        p.put(12, y, 6, "minecraft:iron_door", {"facing": "west", "half": half, "hinge": "left", "open": "false", "powered": "false"})
+    p.put(11, 2, 7, "minecraft:stone_button", {"face": "wall", "facing": "west", "powered": "false"})
+    p.lantern(13, 3, 6, True)
+    # the back wall of it: the safe, and deposit boxes round and over it
+    for z in (4, 5, 7, 8):
+        for y in (1, 2, 3):
+            p.decor(14, y, z, "deposit_boxes", "west")
+    for y in (2, 3):
+        p.decor(14, y, 6, "deposit_boxes", "west")
+    p.put(14, 1, 6, "golfgti:bank_safe", {"facing": "west", "state": "locked", "bank": "true"})
+    p.jigsaw()
+    # the two clerks: nobody's trade, so that they neither wander off to a work station nor take one
+    for slot, z in ((1, 8.5), (2, 4.5)):
+        p.entities.append((10.5, 1, z, {
+            "id": "minecraft:villager", "PersistenceRequired": Byte(1), "Rotation": nbtio.Typed(5, [Float(90.0), Float(0.0)]),
+            "VillagerData": {"profession": "minecraft:nitwit", "level": 1, "type": pal["village"]},
+            "fabric:attachments": {"golfgti:bank_staff": slot}}))
+    return p
 
 
 def dealership(pal):
@@ -557,7 +666,7 @@ def main():
     for vtype, pal in PALETTES.items():
         d = os.path.join(OUT, vtype)
         os.makedirs(d, exist_ok=True)
-        for name, build in (("dealership", dealership), ("customs", customs), ("vanilla_unicorn", vanilla_unicorn)):
+        for name, build in (("bank", bank), ("dealership", dealership), ("customs", customs), ("vanilla_unicorn", vanilla_unicorn)):
             plan = build(pal)
             with open(os.path.join(d, name + ".nbt"), "wb") as f:
                 f.write(nbtio.dumps(plan.to_nbt()))

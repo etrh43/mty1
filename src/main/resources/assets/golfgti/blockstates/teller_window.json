@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "golfgti:block/teller_window",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "golfgti:block/teller_window",
+   "y": 270
+  },
+  "facing=south": {
+   "model": "golfgti:block/teller_window"
+  },
+  "facing=west": {
+   "model": "golfgti:block/teller_window",
+   "y": 90
+  }
+ }
+}

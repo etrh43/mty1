@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "golfgti:block/deposit_boxes",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "golfgti:block/deposit_boxes",
+   "y": 270
+  },
+  "facing=south": {
+   "model": "golfgti:block/deposit_boxes"
+  },
+  "facing=west": {
+   "model": "golfgti:block/deposit_boxes",
+   "y": 90
+  }
+ }
+}
