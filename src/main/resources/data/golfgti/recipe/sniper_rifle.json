@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "S  ",
+  "IIB",
+  " NP"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "N": {
+   "item": "minecraft:iron_nugget"
+  },
+  "B": {
+   "item": "minecraft:iron_block"
+  },
+  "P": {
+   "tag": "minecraft:planks"
+  },
+  "S": {
+   "item": "minecraft:spyglass"
+  }
+ },
+ "result": {
+  "id": "golfgti:sniper_rifle",
+  "count": 1
+ }
+}

@@ -18,6 +18,7 @@
     "ParticleManagerAccessor",
     "PlayerEntityRendererMixin",
     "QuadrupedEntityModelAccessor",
+    "ScopeFovMixin",
     "SoundSystemMixin",
     "SourceAccessor",
     "VillagerHeartsMixin",

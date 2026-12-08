@@ -206,6 +206,31 @@ def bartender():
     return s.image()
 
 
+def gunsmith():
+    """The gunsmith: the mechanic's cut in other cloth. His cap and overalls are olive drab, his shirt a dark khaki, and what the
+    mechanic's hand holds as a spanner is in his a cleaning rod with a brass jag (ShopNpcModel.mechanic)."""
+    import colorsys
+    a = np.array(garage_mechanic().convert("RGBA"))
+    for y in range(a.shape[0]):
+        for x in range(a.shape[1]):
+            r, g, b, al = (int(v) for v in a[y, x])
+            if not al:
+                continue
+            h, sat, val = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            if sat > 0.35 and 0.5 < h < 0.72:                       # the denim
+                r, g, b = (int(c * 255) for c in colorsys.hsv_to_rgb(0.2, 0.36, val * 0.72))
+            elif sat > 0.5 and 0.03 < h < 0.13 and val > 0.75:      # the cap
+                r, g, b = (int(c * 255) for c in colorsys.hsv_to_rgb(0.22, 0.42, val * 0.5))
+            elif sat < 0.12 and val > 0.8 and y >= 16:              # the shirt
+                r, g, b = (int(c * 255) for c in colorsys.hsv_to_rgb(0.11, 0.3, val * 0.62))
+            a[y, x] = (r, g, b, al)
+    for x in range(0, 26):
+        for y in range(45, 54):
+            if a[y, x, 3]:
+                a[y, x] = (198, 160, 70, 255) if x >= 18 else (70 + (x * 7 + y * 3) % 18, 72 + (x * 7 + y * 3) % 18, 80 + (x * 7 + y * 3) % 18, 255)
+    return Image.fromarray(a, "RGBA")
+
+
 def outfit(name, jacket, shirt, accent, legs=None):
     """The villager jacket layer (the 0.5-inflated body box at u=0, v=38): suit and tie, or denim overalls."""
     s = Skin()

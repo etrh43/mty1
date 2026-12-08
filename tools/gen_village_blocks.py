@@ -456,6 +456,10 @@ def bartender():
     save(skin_chars.bartender(), "entity", "npc", "bartender.png")
 
 
+def gunsmith():
+    save(skin_chars.gunsmith(), "entity", "npc", "gunsmith.png")
+
+
 def patrons():
     for i in range(len(skin_chars.PATRONS)):
         save(skin_chars.patron(i), "entity", "npc", "patron_%d.png" % i)
@@ -709,7 +713,7 @@ def names():
 def main():
     for build in (dealership_sign, price_board, key_cabinet, showroom_tile, tyre_stack, tool_chest, oil_drum, traffic_cone, roller_shutter,
                   unicorn_sign, dance_pole, velvet_rope, vip_room, stage_light, club_speaker, stage_curtain, gloryhole,
-                  stall_window, stall_ledge, stall_hole, toilet, car_dealer, garage_mechanic, bartender, patrons, dancer):
+                  stall_window, stall_ledge, stall_hole, toilet, car_dealer, garage_mechanic, bartender, gunsmith, patrons, dancer):
         build()
     for egg in ("car_dealer_spawn_egg", "garage_mechanic_spawn_egg", "bartender_spawn_egg", "dancer_spawn_egg", "streetwalker_spawn_egg", "patron_spawn_egg"):
         write_json({"parent": "minecraft:item/template_spawn_egg"}, ASSETS, "models", "item", egg + ".json")

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "golfgti:block/gun_shop_sign",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "golfgti:block/gun_shop_sign",
+   "y": 270
+  },
+  "facing=south": {
+   "model": "golfgti:block/gun_shop_sign"
+  },
+  "facing=west": {
+   "model": "golfgti:block/gun_shop_sign",
+   "y": 90
+  }
+ }
+}

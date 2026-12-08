@@ -439,6 +439,89 @@ def revolver_fire():
     return env_fade(np.tanh(3.0 * y / np.abs(y).max()), 0.0002, 0.3)
 
 
+def gun_report(seed, dur, crack, blast, boom, tail, hard=3.0):
+    """A gun other than the two above, by what there is of each part of it: the crack of the bullet, the blast at the muzzle
+    (its gain and how fast it dies), the boom under it (where it starts, in Hz, and its gain) and the country it rolls away over."""
+    own = np.random.default_rng(seed)
+    t = tt(dur)
+    n = len(t)
+    crk = fnoise(n, 600, 16000, 0.1, own) * np.exp(-t * 95) * np.clip(t / 0.0003, 0, 1)
+    bl = bandpass(fnoise(n, 150, 6000, 0.7, own), 220, 5200) * np.exp(-t * blast[1]) * blast[0]
+    bm = np.sin(TAU * (boom[0] * np.exp(-t * 40) + 60) * t) * np.exp(-t * 22) * boom[1]
+    tl = lowpass(fnoise(n, 80, 3200, 1.0, own), 2200) * np.exp(-t * 5.0) * np.clip(t / 0.03, 0, 1) * tail
+    y = crk * crack + bl + bm + tl
+    for delay, gain, dull in ((0.09, 0.26, 2600), (0.17, 0.17, 1800), (0.29, 0.1, 1200)):
+        if delay < dur - 0.05:
+            echo = np.zeros(n)
+            place(echo, lowpass(bl + 0.7 * crk * crack / 1.9, dull)[:n - int(delay * SR)], delay)
+            y += gain * echo * min(1.0, tail / 0.4)
+    return env_fade(np.tanh(hard * y / np.abs(y).max()), 0.0002, min(0.3, dur / 4))
+
+
+def pistol_fire():
+    """A 9 mm pistol: a flat, dry pop."""
+    return gun_report(1902_09, 0.9, 1.5, (0.9, 38), (300, 0.5), 0.25)
+
+
+def smg_fire():
+    """The same cartridge from a longer barrel, one of many: shorter still, so that a burst does not run together."""
+    return gun_report(1966_09, 0.55, 1.4, (0.85, 46), (280, 0.45), 0.16)
+
+
+def rifle_fire():
+    """A 5.56: a hard high crack and little under it."""
+    return gun_report(1964_556, 0.9, 2.4, (0.9, 34), (360, 0.4), 0.32, 3.4)
+
+
+def rifle_heavy_fire():
+    """A 7.62 short: lower and fuller than the 5.56, a thump in it."""
+    return gun_report(1947_762, 1.0, 2.0, (1.1, 28), (230, 0.9), 0.36, 3.2)
+
+
+def sniper_fire():
+    """A .308 from a long barrel: the crack, a deep boom, and a long roll after it."""
+    return gun_report(1952_308, 2.0, 2.3, (1.2, 22), (200, 1.2), 0.6, 3.4)
+
+
+def gun_mag():
+    """A magazine changed: the catch, the empty one drawn out, the full one driven home, the bolt let go."""
+    own = np.random.default_rng(1911_45)
+    t = tt(1.25)
+    n = len(t)
+    y = np.zeros(n)
+
+    def click(at, f, gain, ring_for=60):
+        m = int(0.09 * SR)
+        tm = np.arange(m) / SR
+        place(y, (bandpass(own.standard_normal(m), f * 0.5, f * 2.2) * np.exp(-tm * ring_for) + 0.5 * np.sin(TAU * f * tm) * np.exp(-tm * ring_for * 1.4)) * gain, at)
+    click(0.04, 2600, 0.5)
+    m = int(0.22 * SR)
+    place(y, bandpass(own.standard_normal(m), 900, 4200) * np.hanning(m) * 0.22, 0.12)
+    click(0.62, 1500, 0.9, 42)
+    click(0.66, 3400, 0.5)
+    click(1.02, 2100, 1.0, 50)
+    click(1.06, 4200, 0.6)
+    return env_fade(y / np.abs(y).max(), 0.002, 0.08)
+
+
+def rifle_bolt():
+    """A bolt lifted, drawn, driven forward and turned down: four knocks of steel, the case ringing as it goes."""
+    own = np.random.default_rng(1898_08)
+    t = tt(0.75)
+    n = len(t)
+    y = np.zeros(n)
+    for at, f, gain in ((0.02, 2400, 0.7), (0.18, 1500, 1.0), (0.42, 1700, 0.9), (0.56, 2800, 0.8)):
+        m = int(0.08 * SR)
+        tm = np.arange(m) / SR
+        place(y, (bandpass(own.standard_normal(m), f * 0.5, f * 2.4) * np.exp(-tm * 55) + 0.4 * np.sin(TAU * f * tm) * np.exp(-tm * 70)) * gain, at)
+    m = int(0.14 * SR)
+    place(y, bandpass(own.standard_normal(m), 1200, 5000) * np.hanning(m) * 0.2, 0.05)
+    place(y, bandpass(own.standard_normal(m), 1200, 5000) * np.hanning(m) * 0.2, 0.3)
+    tm = np.arange(int(0.2 * SR)) / SR
+    place(y, np.sin(TAU * 5200 * tm) * np.exp(-tm * 30) * 0.12, 0.22)
+    return env_fade(y / np.abs(y).max(), 0.002, 0.06)
+
+
 def dynamite_fuse():
     """A safety fuse burning: a steady spitting hiss, with the grains of powder going off in it."""
     own = np.random.default_rng(1867_05)
@@ -1541,6 +1624,9 @@ def main(only=()):
         "stage_switch": (stage_switch, -8, 0), "speaker_on": (speaker_on, -7, 0), "speaker_off": (speaker_off, -9, 0),
         "love_kiss": (love_kiss, -14, 0), "bed_creak_1": (lambda: bed_creak(0), -12, 0), "bed_creak_2": (lambda: bed_creak(1), -12, 0),
         "club_applause": (club_applause, -9, 0),
+        "pistol_fire": (pistol_fire, -1.5, 0), "smg_fire": (smg_fire, -2, 0), "rifle_fire": (rifle_fire, -0.5, 0),
+        "rifle_heavy_fire": (rifle_heavy_fire, -0.5, 0), "sniper_fire": (sniper_fire, -0.5, 0),
+        "gun_mag": (gun_mag, -9, 0), "rifle_bolt": (rifle_bolt, -8, 0),
         "toy_buzz": (toy_buzz, -18, 1),
     }
     for i in range(4):

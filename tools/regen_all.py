@@ -30,6 +30,7 @@ STEPS = [
     ("melee", "gen_melee.py", True, "the machete, fire axe, sledgehammer and brass knuckles: models, sheets, and a bloody sheet for each"),
     ("shotgun", "gen_shotgun.py", True, "the shotgun: its models, one for each place of the fore-end, its sheet and the shells"),
     ("revolver", "gen_revolver.py", True, "the revolver: its models, cut from the shotgun's sheet, and its round"),
+    ("guns", "gen_guns.py", True, "the pistol, submachine gun, carbine, assault rifle, sniper rifle and sawn-off, their rounds, and the gun shop's fittings"),
     ("dynamite", "gen_dynamite.py", True, "the stick of dynamite: its sheet, and a model for each length of the burning fuse"),
     ("crime", "gen_crime.py", True, "the scar overlay, the interrogation chair's item model and loot table, the cache's blockstate"),
     ("looks", "gen_looks.py", True, "the 1.69 to 1.75 items and furniture as detailed models of the real objects: restraints, blindfold, gag, clamps, candle, camera, tape, collar, leash, rope, ledger, placard, note, lighter, Molotov (unlit and lit), the cross, stocks, chair and cache; their recipes, loot tables and block states"),

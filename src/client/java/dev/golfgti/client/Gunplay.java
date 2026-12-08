@@ -1,6 +1,8 @@
 package dev.golfgti.client;
 
 import dev.golfgti.GolfGti;
+import dev.golfgti.combat.Firearm;
+import dev.golfgti.combat.FirearmItem;
 import dev.golfgti.combat.Shotgun;
 import dev.golfgti.combat.ShotgunItem;
 import dev.golfgti.net.GunPayload;
@@ -58,12 +60,89 @@ public final class Gunplay {
 			return client.world == null ? 0f : Shotgun.slide(since(ShotgunItem.rackAt(held(stack, entity)), now(client)) / Shotgun.RACK_TICKS);
 		});
 		// The flash stands at the muzzle for the instant of the shot
-		for (net.minecraft.item.Item gun : new net.minecraft.item.Item[] {GolfGti.SHOTGUN, GolfGti.REVOLVER}) {
+		java.util.List<net.minecraft.item.Item> guns = new java.util.ArrayList<>(GolfGti.FIREARMS.values());
+		guns.add(GolfGti.SHOTGUN);
+		guns.add(GolfGti.REVOLVER);
+		for (net.minecraft.item.Item gun : guns) {
 			ModelPredicateProviderRegistry.register(gun, GolfGti.id("flash"), (stack, world, entity, seed) -> {
 				MinecraftClient client = MinecraftClient.getInstance();
 				return client.world != null && since(ShotgunItem.firedAt(held(stack, entity)), now(client)) < 1.6f ? 1f : 0f;
 			});
 		}
+		registerFirearms();
+	}
+
+	/** What a gun of {@link Firearm} shows of its state: run dry with its action held open, its bolt being worked, or broken open to load. */
+	private static void registerFirearms() {
+		GolfGti.FIREARMS.forEach((kind, gun) -> {
+			ModelPredicateProviderRegistry.register(gun, GolfGti.id("empty"), (stack, world, entity, seed) -> FirearmItem.rounds(held(stack, entity)) <= 0 ? 1f : 0f);
+			ModelPredicateProviderRegistry.register(gun, GolfGti.id("open"), (stack, world, entity, seed) -> {
+				MinecraftClient client = MinecraftClient.getInstance();
+				if (client.world == null) {
+					return 0f;
+				}
+				ItemStack now = held(stack, entity);
+				if (kind.single && !kind.bolt) {
+					return since(ShotgunItem.loadAt(now), now(client)) < Firearm.SINGLE_TICKS + 2 ? 1f : 0f;
+				}
+				return Firearm.boltOpen(kind, since(ShotgunItem.firedAt(now), now(client))) || kind.bolt && since(ShotgunItem.loadAt(now), now(client)) < Firearm.SINGLE_TICKS + 2 ? 1f : 0f;
+			});
+		});
+		net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((context, counter) -> scope(context, counter.getTickDelta(false)));
+	}
+
+	private static final net.minecraft.util.Identifier SCOPE = net.minecraft.util.Identifier.ofVanilla("textures/misc/spyglass_scope.png");
+
+	private static Firearm.Kind kind(ItemStack stack) {
+		return stack.getItem() instanceof FirearmItem firearm ? firearm.kind : null;
+	}
+
+	/** How far the eye is at the telescope of the gun in hand, 0 to 1; 0 for a gun that has none. */
+	public static float scoped(float tickDelta) {
+		ClientPlayerEntity player = MinecraftClient.getInstance().player;
+		if (!gun(player)) {
+			return 0f;
+		}
+		Firearm.Kind kind = kind(player.getMainHandStack());
+		return kind != null && kind.scoped() && MinecraftClient.getInstance().options.getPerspective().isFirstPerson() ? aimed(tickDelta) : 0f;
+	}
+
+	/** What is left of the field of view through the telescope: 1 while the eye is not at it. */
+	public static float zoom() {
+		float at = scoped(1f);
+		Firearm.Kind kind = at > 0f ? kind(MinecraftClient.getInstance().player.getMainHandStack()) : null;
+		return kind == null ? 1f : MathHelper.lerp(at, 1f, kind.zoom);
+	}
+
+	/** The telescope as the eye has it: the round field, black beyond it, and the cross-hairs. */
+	private static void scope(net.minecraft.client.gui.DrawContext context, float tickDelta) {
+		MinecraftClient client = MinecraftClient.getInstance();
+		if (client.options.hudHidden || scoped(tickDelta) < 0.85f) {
+			return;
+		}
+		int w = context.getScaledWindowWidth();
+		int h = context.getScaledWindowHeight();
+		int side = Math.min(w, h);
+		int x = (w - side) / 2;
+		int y = (h - side) / 2;
+		com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+		context.drawTexture(SCOPE, x, y, 0f, 0f, side, side, side, side);
+		context.fill(0, 0, w, y, 0xFF000000);
+		context.fill(0, y + side, w, h, 0xFF000000);
+		context.fill(0, y, x, y + side, 0xFF000000);
+		context.fill(x + side, y, w, y + side, 0xFF000000);
+		// Fine hairs, heavier towards the rim, a gap where they would cross
+		int cx = w / 2;
+		int cy = h / 2;
+		int gap = Math.max(2, side / 60);
+		int reach = side * 2 / 5;
+		context.fill(cx - reach, cy, cx - gap, cy + 1, 0xE0000000);
+		context.fill(cx + gap + 1, cy, cx + reach, cy + 1, 0xE0000000);
+		context.fill(cx, cy - reach, cx + 1, cy - gap, 0xE0000000);
+		context.fill(cx, cy + gap + 1, cx + 1, cy + reach, 0xE0000000);
+		context.fill(cx - reach, cy - 1, cx - reach / 2, cy + 2, 0xE0000000);
+		context.fill(cx + reach / 2, cy - 1, cx + reach, cy + 2, 0xE0000000);
+		context.fill(cx - 1, cy + reach / 2, cx + 2, cy + reach, 0xE0000000);
 	}
 
 	private static double now(MinecraftClient client) {
@@ -131,7 +210,10 @@ public final class Gunplay {
 		ItemStack stack = player.getMainHandStack();
 		boolean free = client.currentScreen == null;
 		boolean pressed = free && client.options.attackKey.isPressed();
-		if (free && (pressed && !held || clicked && !pressed && !held)) {
+		Firearm.Kind kind = kind(stack);
+		// An automatic goes on while the trigger is held and there is something in it: the server keeps the time between shots
+		boolean running = pressed && held && kind != null && kind.auto && FirearmItem.rounds(stack) > 0;
+		if (free && (pressed && !held || clicked && !pressed && !held || running)) {
 			ClientPlayNetworking.send(new GunPayload(false));
 		}
 		clicked = false;
@@ -147,15 +229,18 @@ public final class Gunplay {
 
 		boolean aiming = player.isUsingItem() && player.getActiveHand() == Hand.MAIN_HAND;
 		aim += ((aiming ? 1f : 0f) - aim) * 0.45f;
-		tilt += ((since(ShotgunItem.loadAt(stack), client.world.getTime()) < Shotgun.LOAD_TICKS + 3 ? 1f : 0f) - tilt) * 0.4f;
+		int filling = kind == null ? Shotgun.LOAD_TICKS + 3 : kind.reload - 2;
+		tilt += ((since(ShotgunItem.loadAt(stack), client.world.getTime()) < filling ? 1f : 0f) - tilt) * 0.4f;
 
 		// A shot the server has just let off: the butt comes back and the muzzle goes up, and comes most of the way down
 		long fired = ShotgunItem.firedAt(stack);
 		if (seen && fired != lastFired && fired >= 0 && Math.abs(client.world.getTime() - fired) <= 8) {
 			// A revolver comes up less than a 12-bore
-			float rise = stack.getItem() instanceof dev.golfgti.combat.RevolverItem ? 2.2f : 3.4f;
-			player.setPitch(MathHelper.clamp(player.getPitch() - rise - player.getRandom().nextFloat() * 1.4f, -90f, 90f));
-			player.setYaw(player.getYaw() + (player.getRandom().nextFloat() - 0.5f) * 1.8f);
+			float rise = kind != null ? kind.rise : stack.getItem() instanceof dev.golfgti.combat.RevolverItem ? 2.2f : 3.4f;
+			// A light gun throws less to the side as well as less up
+			float wild = Math.min(1f, rise / 3.4f + 0.2f);
+			player.setPitch(MathHelper.clamp(player.getPitch() - rise - player.getRandom().nextFloat() * 1.4f * wild, -90f, 90f));
+			player.setYaw(player.getYaw() + (player.getRandom().nextFloat() - 0.5f) * 1.8f * wild);
 			settling = 6;
 		} else if (settling > 0) {
 			settling--;
@@ -210,6 +295,11 @@ public final class Gunplay {
 		float slide = Shotgun.slide(since(ShotgunItem.rackAt(stack), now) / Shotgun.RACK_TICKS);
 		float push = MathHelper.sin(MathHelper.PI * MathHelper.clamp(since(ShotgunItem.loadAt(stack), now) / 7f, 0f, 1f));
 
+		// At a telescope the gun itself is below what the eye sees
+		Firearm.Kind kind = kind(stack);
+		if (kind != null && kind.scoped() && up > 0.85f) {
+			matrices.translate(0f, -3f * (up - 0.85f) / 0.15f, 0f);
+		}
 		// Up to the eye: the bead comes onto the middle of the view
 		matrices.translate(-0.466f * up, 0.185f * up, -0.42f * up);
 		// The kick comes straight back and lifts the muzzle

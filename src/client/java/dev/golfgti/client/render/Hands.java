@@ -43,7 +43,7 @@ public final class Hands {
 		Item item = stack.getItem();
 		Arm main = player.getMainArm();
 		Arm other = main.getOpposite();
-		if (item instanceof RevolverItem) {
+		if (item instanceof RevolverItem || item instanceof dev.golfgti.combat.FirearmItem firearm && firearm.kind.oneHand) {
 			arm(renderer, player, main, main, REVOLVER_GRIP, 0f, matrices, consumers, light);
 			// The other hand comes under the butt as the gun is brought up to the eye
 			float up = Gunplay.aimed(tickDelta);

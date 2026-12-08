@@ -1,4 +1,11 @@
 {
+  "pistol_fire": {"subtitle": "subtitles.golfgti.pistol_fire", "sounds": [{"name": "golfgti:pistol_fire", "attenuation_distance": 96}]},
+  "smg_fire": {"subtitle": "subtitles.golfgti.smg_fire", "sounds": [{"name": "golfgti:smg_fire", "attenuation_distance": 96}]},
+  "rifle_fire": {"subtitle": "subtitles.golfgti.rifle_fire", "sounds": [{"name": "golfgti:rifle_fire", "attenuation_distance": 128}]},
+  "rifle_heavy_fire": {"subtitle": "subtitles.golfgti.rifle_heavy_fire", "sounds": [{"name": "golfgti:rifle_heavy_fire", "attenuation_distance": 128}]},
+  "sniper_fire": {"subtitle": "subtitles.golfgti.sniper_fire", "sounds": [{"name": "golfgti:sniper_fire", "attenuation_distance": 160}]},
+  "gun_mag": {"subtitle": "subtitles.golfgti.gun_mag", "sounds": [{"name": "golfgti:gun_mag", "attenuation_distance": 12}]},
+  "rifle_bolt": {"subtitle": "subtitles.golfgti.rifle_bolt", "sounds": [{"name": "golfgti:rifle_bolt", "attenuation_distance": 16}]},
   "engine_low": {"subtitle": "subtitles.golfgti.engine", "sounds": [{"name": "golfgti:engine_low", "attenuation_distance": 40}]},
   "engine_high": {"subtitle": "subtitles.golfgti.engine", "sounds": [{"name": "golfgti:engine_high", "attenuation_distance": 48}]},
   "starter": {"subtitle": "subtitles.golfgti.starter", "sounds": [{"name": "golfgti:starter", "attenuation_distance": 24}]},

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "golfgti:block/gun_rack",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "golfgti:block/gun_rack",
+   "y": 270
+  },
+  "facing=south": {
+   "model": "golfgti:block/gun_rack"
+  },
+  "facing=west": {
+   "model": "golfgti:block/gun_rack",
+   "y": 90
+  }
+ }
+}

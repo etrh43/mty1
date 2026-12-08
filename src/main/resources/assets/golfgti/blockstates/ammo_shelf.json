@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "golfgti:block/ammo_shelf",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "golfgti:block/ammo_shelf",
+   "y": 270
+  },
+  "facing=south": {
+   "model": "golfgti:block/ammo_shelf"
+  },
+  "facing=west": {
+   "model": "golfgti:block/ammo_shelf",
+   "y": 90
+  }
+ }
+}
