@@ -3,7 +3,9 @@ package dev.golfgti.client;
 import dev.golfgti.net.ScenePositionPayload;
 import dev.golfgti.village.CarScene;
 import dev.golfgti.village.HoleActs;
+import dev.golfgti.village.Foreplay;
 import dev.golfgti.village.Intimacy;
+import dev.golfgti.village.Toybox;
 import dev.golfgti.village.Rough;
 import dev.golfgti.village.Taste;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -42,7 +44,7 @@ public class PositionScreen extends Screen {
 		int grid = (Intimacy.POSITIONS + 1) / 2;
 		// Where a car is near there is one more, across the width of the panel
 		boolean car = this.client != null && this.client.world != null && this.client.player != null && CarScene.near(this.client.world, this.client.player);
-		int rows = grid + (car ? 1 : 0) + 2;
+		int rows = grid + (car ? 1 : 0) + 5;
 		this.wide = MathHelper.clamp((this.width - 16 - 3 * PAD) / 2, 80, 172);
 		// Each row as tall as the screen has room for, down to a button that can still be read
 		int step = MathHelper.clamp((this.height - 8 - HEADER - FOOTER) / (rows + 1), 14, 22);
@@ -78,6 +80,22 @@ public class PositionScreen extends Screen {
 				close();
 			}, this.left + PAD + kind * (rough + PAD), this.top + HEADER + (grid + (car ? 1 : 0) + 1) * step, rough, step - 2));
 		}
+		// What comes first, then the toys, each a row of three, and who leads across the width
+		int third = (panelWidth() - 2 * PAD - 2 * PAD) / 3;
+		int base = grid + (car ? 1 : 0) + 2;
+		String[] extras = {"fore.0", "fore.1", "fore.2", "toy.on", "toy.along", "toy.plug"};
+		int[] asked = {Foreplay.KISS, Foreplay.CARESS, Foreplay.MASSAGE, Toybox.TOY_ON, Toybox.TOY_ALONG, Toybox.PLUG};
+		for (int i = 0; i < extras.length; i++) {
+			int position = asked[i];
+			addDrawableChild(SkinButton.of(SkinButton.DARK, Text.translatable("golfgti.position." + extras[i]), pressed -> {
+				ClientPlayNetworking.send(new ScenePositionPayload(position));
+				close();
+			}, this.left + PAD + (i % 3) * (third + PAD), this.top + HEADER + (base + i / 3) * step, third, step - 2));
+		}
+		addDrawableChild(SkinButton.of(SkinButton.DARK, Text.translatable("golfgti.position.lead"), pressed -> {
+			ClientPlayNetworking.send(new ScenePositionPayload(Toybox.REVERSE));
+			close();
+		}, this.left + PAD, this.top + HEADER + (base + 2) * step, panelWidth() - 2 * PAD, step - 2));
 		addDrawableChild(SkinButton.of(SkinButton.KEY, Text.translatable("golfgti.position.keep"), pressed -> close(),
 				this.left + PAD, this.top + HEADER + rows * step + 2, panelWidth() - 2 * PAD, step - 2));
 	}

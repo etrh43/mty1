@@ -19,6 +19,7 @@ import looks_furn as furn
 import looks_gear as gear
 import looks_misc as misc
 import looks_paper as paper
+import looks_toys as toys
 from looks_core import display, save_model
 
 
@@ -57,6 +58,7 @@ ITEMS = {
     "warning_placard": paper.warning_placard, "ransom_note": paper.ransom_note,
     "lighter": misc.lighter, "lighter_lit_a": lambda: misc.lighter(0), "lighter_lit_b": lambda: misc.lighter(1),
     "molotov": molotov_item, "molotov_lit_a": lambda: molotov_item(0), "molotov_lit_b": lambda: molotov_item(1),
+    "vibrator": toys.vibrator, "wand": toys.wand, "plug": toys.plug, "strap_on": toys.strap_on,
 }
 
 BLOCKS = {"st_andrews_cross": furn.st_andrews_cross, "stocks": furn.stocks, "interrogation_chair": furn.interrogation_chair, "stash": furn.buried_cache}
@@ -80,6 +82,10 @@ SHAPED = {
     "collar": (["LLL", "LN "], {"L": "minecraft:leather", "N": "minecraft:iron_nugget"}, 1),
     "leash": (["LL", "LC", "L "], {"L": "minecraft:leather", "C": "minecraft:chain"}, 1),
     "rope": (["S", "S", "S"], {"S": "minecraft:string"}, 2),
+    "vibrator": (["P", "R", "I"], {"P": "minecraft:pink_dye", "R": "minecraft:redstone", "I": "minecraft:iron_ingot"}, 1),
+    "wand": (["W", "R", "I"], {"W": "minecraft:white_wool", "R": "minecraft:redstone", "I": "minecraft:iron_ingot"}, 1),
+    "plug": (["S", "S", "N"], {"S": "minecraft:slime_ball", "N": "minecraft:iron_nugget"}, 1),
+    "strap_on": (["LSL", " L "], {"L": "minecraft:leather", "S": "minecraft:slime_ball"}, 1),
     "st_andrews_cross": (["P P", "LIL", "P P"], {"P": "minecraft:dark_oak_planks", "L": "minecraft:leather", "I": "minecraft:iron_ingot"}, 1),
     "stocks": (["PPP", "INI"], {"P": "minecraft:dark_oak_planks", "I": "minecraft:iron_ingot", "N": "minecraft:iron_nugget"}, 1),
     "interrogation_chair": (["B  ", "BLB", "I I"], {"B": "#minecraft:planks", "L": "minecraft:leather", "I": "minecraft:iron_ingot"}, 1),

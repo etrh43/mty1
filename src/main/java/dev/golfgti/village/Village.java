@@ -232,6 +232,8 @@ public final class Village {
 		Safeword.init();
 		Play.init();
 		Kink.init();
+		Toys.init();
+		Solitude.init();
 		BodyChoice.init();
 		Filming.init();
 		Performing.init();

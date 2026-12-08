@@ -1202,6 +1202,17 @@ def love_kiss():
     return env_fade(smack + 0.5 * chirp, 0.002, 0.05)
 
 
+def toy_buzz():
+    """A small motor with a weight off its shaft: a steady hum with its harmonics and a little rattle of the case, two seconds that join end to end."""
+    own = np.random.default_rng(1987_93)
+    t = tt(2.0)
+    n = len(t)
+    f = 118.0
+    hum = sum(a * np.sin(TAU * f * k * t) for k, a in ((1, 1.0), (2, 0.55), (3, 0.3), (4, 0.18), (6, 0.08)))
+    rattle = bandpass(own.normal(size=n), 1800, 5200) * (0.5 + 0.5 * np.sin(TAU * f * t)) ** 4
+    return hum * (1 + 0.06 * np.sin(TAU * 3 * t)) + 0.12 * rattle
+
+
 def bed_creak(i):
     """A wooden bed frame taking weight: a joint that sticks and slips, and the dull give of the mattress."""
     own = np.random.default_rng(1987_87 + i)
@@ -1530,6 +1541,7 @@ def main(only=()):
         "stage_switch": (stage_switch, -8, 0), "speaker_on": (speaker_on, -7, 0), "speaker_off": (speaker_off, -9, 0),
         "love_kiss": (love_kiss, -14, 0), "bed_creak_1": (lambda: bed_creak(0), -12, 0), "bed_creak_2": (lambda: bed_creak(1), -12, 0),
         "club_applause": (club_applause, -9, 0),
+        "toy_buzz": (toy_buzz, -18, 1),
     }
     for i in range(4):
         sounds["love_breath_%d" % (i + 1)] = ((lambda i=i: love_breath(i)), -16, 0)
