@@ -71,6 +71,12 @@ public class VillageDecorBlock extends HorizontalFacingBlock {
 		return getDefaultState().with(FACING, side.getAxis().isHorizontal() ? side : context.getHorizontalPlayerFacing().getOpposite());
 	}
 
+	/** Furniture is in the way: without this the game takes anything that is not a full cube for open ground and walks its people into it. */
+	@Override
+	protected boolean canPathfindThrough(BlockState state, net.minecraft.entity.ai.pathing.NavigationType type) {
+		return false;
+	}
+
 	@Override
 	protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
 		return this.shapes.get(state.get(FACING));

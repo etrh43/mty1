@@ -56,6 +56,7 @@ public final class Crime {
 		Scars.init();
 		Message.init();
 		Bank.init();
+		Law.init();
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (source.getAttacker() instanceof ServerPlayerEntity player && entity.getWorld() instanceof ServerWorld world) {
 				Protection.struck(world, player, entity);

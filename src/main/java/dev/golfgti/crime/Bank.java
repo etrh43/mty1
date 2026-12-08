@@ -238,6 +238,7 @@ public final class Bank {
 
 	/** From the safe's random tick: a post with nobody at it gets a new clerk after a while. */
 	static void staff(ServerWorld world, BlockPos safe, BlockState state, Random random) {
+		Law.staffBank(world, safe, state, random);
 		boolean first = false;
 		boolean second = false;
 		for (VillagerEntity villager : world.getEntitiesByClass(VillagerEntity.class, new net.minecraft.util.math.Box(safe).expand(REACH * 2, 8, REACH * 2),
@@ -271,18 +272,19 @@ public final class Bank {
 		if (player.isSpectator()) {
 			return false;
 		}
-		return !world.getEntitiesByClass(VillagerEntity.class, new net.minecraft.util.math.Box(safe).expand(NOTICE, 4, NOTICE),
+		return Law.seenBy(world, player) || !world.getEntitiesByClass(VillagerEntity.class, new net.minecraft.util.math.Box(safe).expand(NOTICE, 4, NOTICE),
 				each -> Dread.witness(each) && !Holdup.cowed(each) && each.canSee(player)).isEmpty();
 	}
 
 	/** The bell rings: the clerks run, the golems come, and the district hears of it. */
-	private static void alarm(ServerWorld world, BlockPos safe, ServerPlayerEntity player) {
+	static void alarm(ServerWorld world, BlockPos safe, ServerPlayerEntity player) {
 		boolean ringing = ALARMS.containsKey(safe);
 		ALARMS.put(safe.toImmutable(), world.getTime() + ALARM_TICKS);
 		if (ringing) {
 			return;
 		}
 		Vec3d at = Vec3d.ofCenter(safe);
+		Law.alarm(world, safe, player);
 		int heard = 0;
 		for (VillagerEntity villager : world.getEntitiesByClass(VillagerEntity.class, new net.minecraft.util.math.Box(safe).expand(24, 8, 24),
 				each -> each.isAlive() && !Holdup.cowed(each))) {

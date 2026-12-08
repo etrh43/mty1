@@ -319,6 +319,7 @@ public class ShotgunItem extends Item {
 
 	/** One shot let off: report is what it sounds like, barrel how far in front of the eye the muzzle is. */
 	static void fire(ServerWorld world, ServerPlayerEntity player, Shotgun.Shell shell, net.minecraft.sound.SoundEvent report, double barrel) {
+		dev.golfgti.crime.Law.gunfire(world, player);
 		Random random = world.random;
 		Vec3d eye = player.getEyePos();
 		Vec3d look = player.getRotationVec(1f);

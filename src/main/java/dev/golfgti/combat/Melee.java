@@ -39,7 +39,7 @@ public final class Melee {
 	public enum Zone {
 		HEAD(1.6f), TORSO(1f), ARM(0.7f), LEG(0.75f);
 
-		final float harm;
+		public final float harm;
 
 		Zone(float harm) {
 			this.harm = harm;

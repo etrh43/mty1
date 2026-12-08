@@ -59,7 +59,7 @@ public final class Voice {
 		if (entity instanceof ServerPlayerEntity) {
 			return true;
 		}
-		return (entity instanceof MerchantEntity || entity instanceof DancerEntity || entity instanceof CarDealerEntity)
+		return (entity instanceof MerchantEntity || entity instanceof DancerEntity || entity instanceof CarDealerEntity || entity instanceof dev.golfgti.crime.LawmanEntity)
 				&& !(entity instanceof PassiveEntity young && young.isBaby());
 	}
 

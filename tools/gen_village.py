@@ -212,7 +212,7 @@ PANE = {"north": "false", "south": "false", "east": "false", "west": "false", "w
 
 def bank(pal):
     """The bank: a columned porch on the street, a public hall with benches and writing desks, a counter under a brass grille with
-    a gate in it, the clerks' side behind, and at the back a strongroom behind an iron door, lined with deposit boxes round the safe.
+    a door in it, the clerks' side behind, and at the back a strongroom behind an iron door, lined with deposit boxes round the safe.
 
     The safe faces the hall (west). The two clerks stand four blocks before it and two to either side, which is where the
     game looks for them too (Lockwork.post, checked by BankLayoutTest)."""
@@ -265,14 +265,15 @@ def bank(pal):
         p.lantern(6, 4, z, True)
     p.put(6, 4, 6, "minecraft:chain", {"axis": "y", "waterlogged": "false"})
     p.lantern(6, 3, 6, True)
-    # the counter: six windows under the grille, a post with a lamp at each end, the gate in the middle
+    # the counter: six windows under the grille, a post with a lamp at each end, the staff door in the middle
     for z in (3, 4, 5, 7, 8, 9):
         p.decor(9, 1, z, "teller_window", "west")
     for z in (2, 10):
         p.put(9, 1, z, pal["counter"])
         p.lantern(9, 2, z, False)
-    gate = "minecraft:jungle_fence_gate" if pal["fence"].endswith("_wall") else pal["fence"] + "_gate"
-    p.put(9, 1, 6, gate, {"facing": "west", "in_wall": "false", "open": "false", "powered": "false"})
+    # a door of the village's own, which the clerks and the guards open; the grille goes on over it
+    p.door(9, 1, 6, "west", hinge="right")
+    p.put(9, 3, 6, "minecraft:iron_bars", dict(PANE, north="true", south="true"))
     # the clerks' side: a boarded floor, shelves of ledgers at either end, lights
     p.fill(9, 11, 0, 0, 2, 10, pal["counter"])
     for z in (2, 10):
@@ -290,6 +291,8 @@ def bank(pal):
     for y, half in ((1, "lower"), (2, "upper")):
         p.put(12, y, 6, "minecraft:iron_door", {"facing": "west", "half": half, "hinge": "left", "open": "false", "powered": "false"})
     p.put(11, 2, 7, "minecraft:stone_button", {"face": "wall", "facing": "west", "powered": "false"})
+    # and one inside, or whoever is shut in stays in
+    p.put(13, 2, 7, "minecraft:stone_button", {"face": "wall", "facing": "east", "powered": "false"})
     p.lantern(13, 3, 6, True)
     # the back wall of it: the safe, and deposit boxes round and over it
     for z in (4, 5, 7, 8):
@@ -305,6 +308,10 @@ def bank(pal):
             "id": "minecraft:villager", "PersistenceRequired": Byte(1), "Rotation": nbtio.Typed(5, [Float(90.0), Float(0.0)]),
             "VillagerData": {"profession": "minecraft:nitwit", "level": 1, "type": pal["village"]},
             "fabric:attachments": {"golfgti:bank_staff": slot}}))
+    # the two guards: one keeps the strongroom door, one walks the hall (Statute.round, checked by BankLayoutTest)
+    for slot, x, z in ((1, 11.5, 5.5), (2, 5.5, 4.5)):
+        p.entities.append((x, 1, z, {"id": "golfgti:bank_guard", "PersistenceRequired": Byte(1), "Rotation": nbtio.Typed(5, [Float(90.0), Float(0.0)]),
+                                     "Slot": Byte(slot)}))
     return p
 
 

@@ -332,6 +332,8 @@ public class GolfGti implements ModInitializer {
 				entries.add(dev.golfgti.crime.Bank.DEPOSIT_BOXES_ITEM);
 				entries.add(dev.golfgti.crime.Bank.SIGN_ITEM);
 				entries.add(dev.golfgti.crime.Bank.LOCKPICK);
+				entries.add(dev.golfgti.crime.Law.GUARD_SPAWN_EGG);
+				entries.add(dev.golfgti.crime.Law.OFFICER_SPAWN_EGG);
 				entries.add(OWNERS_MANUAL);
 				entries.add(SPARE_WHEEL);
 				entries.add(TYRE_SET);

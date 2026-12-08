@@ -111,6 +111,7 @@ public final class Dread {
 		if (player.isSpectator()) {
 			return;
 		}
+		Law.witnessed(world, player, at, act);
 		long now = world.getTime();
 		String key = player.getUuidAsString() + act.ordinal();
 		if (act.weight < Fear.Act.KILLING.weight && now - LAST.getOrDefault(key, -COOLDOWN) < COOLDOWN) {

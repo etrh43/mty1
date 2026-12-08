@@ -102,12 +102,14 @@ class BankLayoutTest {
 	void theTwoClerksStandWhereTheGameWillKeepThem() throws IOException {
 		for (String type : TYPES) {
 			Template bank = load(type);
-			assertEquals(2, bank.entities.size(), type);
+			assertEquals(4, bank.entities.size(), type);
 			Set<Integer> slots = new HashSet<>();
 			for (NbtElement element : bank.entities) {
 				NbtCompound entity = (NbtCompound) element;
 				NbtCompound nbt = entity.getCompound("nbt");
-				assertEquals("minecraft:villager", nbt.getString("id"), type);
+				if (!nbt.getString("id").equals("minecraft:villager")) {
+					continue;
+				}
 				assertEquals("minecraft:nitwit", nbt.getCompound("VillagerData").getString("profession"), type);
 				assertEquals("minecraft:" + type, nbt.getCompound("VillagerData").getString("type"), type);
 				// As Fabric keeps attachments on an entity, under the attachment's own id
@@ -134,17 +136,51 @@ class BankLayoutTest {
 			Template bank = load(type);
 			assertEquals("minecraft:jigsaw", bank.at(0, 1, 6), type);
 			assertTrue(bank.at(3, 1, 6).endsWith("_door") && !bank.at(3, 1, 6).equals("minecraft:iron_door"), type + ": the street door is one villagers open");
-			assertTrue(bank.at(9, 1, 6).endsWith("_fence_gate"), type);
+			assertTrue(bank.at(9, 1, 6).endsWith("_door") && !bank.at(9, 1, 6).equals("minecraft:iron_door"), type + ": the counter's door is one the staff open");
+			assertEquals("minecraft:stone_button", bank.at(13, 2, 7), type + ": the way out of the strongroom");
 			assertEquals("minecraft:iron_door", bank.at(12, 1, 6), type);
 			assertEquals("minecraft:stone_button", bank.at(11, 2, 7), type);
 			Set<Long> reached = walk(bank, 1, 6);
 			assertTrue(reached.contains(key(5, 1, 6)), type + ": the hall");
 			assertTrue(reached.contains(key(10, 1, 4)) && reached.contains(key(10, 1, 8)), type + ": the clerks' posts");
 			assertTrue(reached.contains(key(13, 1, 6)), type + ": the strongroom, before the safe");
-			// The hall and the clerks' side meet at the gate and nowhere else
+			// The hall and the clerks' side meet at the counter's door and nowhere else
 			for (int z = 2; z <= 10; z++) {
 				assertEquals(z == 6, open(bank.at(9, 1, z)), type + ": the counter at z " + z);
 			}
+		}
+	}
+
+	/** The guards are at the first places of their rounds, each in the part of the bank that is his. */
+	@Test
+	void theTwoGuardsStandAtTheStartOfTheirRounds() throws IOException {
+		for (String type : TYPES) {
+			Template bank = load(type);
+			Set<Integer> slots = new HashSet<>();
+			for (NbtElement element : bank.entities) {
+				NbtCompound entity = (NbtCompound) element;
+				NbtCompound nbt = entity.getCompound("nbt");
+				if (!nbt.getString("id").equals("golfgti:bank_guard")) {
+					continue;
+				}
+				int slot = nbt.getByte("Slot");
+				slots.add(slot);
+				NbtList pos = entity.getList("pos", NbtElement.DOUBLE_TYPE);
+				int[] first = Statute.round(slot)[0];
+				assertEquals(SX + 0.5 - first[0], pos.getDouble(0), 1e-6, type);
+				assertEquals(SZ + 0.5 - first[1], pos.getDouble(2), 1e-6, type);
+			}
+			assertEquals(Set.of(1, 2), slots, type);
+			// Every place of both rounds, the place before the strongroom door and the place one is put out to can be stood in
+			Set<Long> reached = walk(bank, 1, 6);
+			for (int slot = 1; slot <= 2; slot++) {
+				for (int[] spot : Statute.round(slot)) {
+					assertTrue(reached.contains(key(SX - spot[0], 1, SZ - spot[1])), type + ": a place of round " + slot + " cannot be reached");
+				}
+			}
+			assertTrue(reached.contains(key(SX - Statute.barring()[0], 1, SZ - Statute.barring()[1])), type);
+			assertTrue(reached.contains(key(SX - Statute.putOut()[0], 1, SZ - Statute.putOut()[1])), type);
+			assertEquals("minecraft:iron_door", bank.at(SX - Statute.vaultDoor()[0], 1, SZ - Statute.vaultDoor()[1]), type);
 		}
 	}
 
