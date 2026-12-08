@@ -548,14 +548,14 @@ def write_json(path, data):
         f.write("\n")
 
 
-def save_model(name, sheet, model, kind="item", disp=None, tex=None, parent=None, overrides=None):
+def save_model(name, sheet, model, kind="item", disp=None, tex=None, parent=None, overrides=None, credit="tools/gen_looks.py"):
     """Writes the sheet to textures/<kind>/<tex>.png and the model json to models/<kind>/<name>.json."""
     tex = tex or name
     path = os.path.join(ASSETS, "textures", kind, tex + ".png")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     Image.fromarray(sheet.img, "RGBA").save(path)
     ref = "golfgti:%s/%s" % (kind, tex)
-    data = {"credit": "tools/gen_looks.py", "texture_size": [sheet.size, sheet.size], "textures": {"0": ref, "particle": ref}}
+    data = {"credit": credit, "texture_size": [sheet.size, sheet.size], "textures": {"0": ref, "particle": ref}}
     if parent:
         data["parent"] = parent
     if disp:

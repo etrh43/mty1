@@ -23,7 +23,7 @@ class LooksModelsTest {
 	private static final Path ASSETS = Path.of("src/main/resources/assets/golfgti");
 	private static final List<String> ITEMS = List.of("restraints", "blindfold", "gag", "clamps", "wax_candle", "wax_candle_b", "wax_candle_c", "camera", "camera_off", "tape",
 			"collar", "leash", "rope", "protection_ledger", "protection_ledger_open", "warning_placard", "ransom_note", "lighter", "lighter_lit_a", "lighter_lit_b", "molotov",
-			"molotov_lit_a", "molotov_lit_b");
+			"molotov_lit_a", "molotov_lit_b", "plate_carrier", "ballistic_helmet");
 	private static final List<String> BLOCKS = List.of("st_andrews_cross", "stocks", "interrogation_chair", "stash");
 
 	private static void check(String kind, String name) throws IOException {

@@ -338,6 +338,8 @@ public class GolfGti implements ModInitializer {
 				entries.add(FIRE_AXE);
 				entries.add(SLEDGEHAMMER);
 				entries.add(BRASS_KNUCKLES);
+				entries.add(dev.golfgti.combat.BodyArmor.PLATE_CARRIER);
+				entries.add(dev.golfgti.combat.BodyArmor.BALLISTIC_HELMET);
 				entries.add(BANDAGE);
 				entries.add(TOURNIQUET);
 				entries.add(SHOTGUN);
@@ -380,6 +382,7 @@ public class GolfGti implements ModInitializer {
 	public void onInitialize() {
 		dev.golfgti.village.Village.init();
 		dev.golfgti.crime.Crime.init();
+		dev.golfgti.combat.BodyArmor.init();
 		MachineryRegistry.init();
 		PayloadTypeRegistry.playC2S().register(CarStatePayload.ID, CarStatePayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(CarActionPayload.ID, CarActionPayload.CODEC);

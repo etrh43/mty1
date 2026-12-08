@@ -33,6 +33,7 @@ STEPS = [
     ("dynamite", "gen_dynamite.py", True, "the stick of dynamite: its sheet, and a model for each length of the burning fuse"),
     ("crime", "gen_crime.py", True, "the scar overlay, the interrogation chair's item model and loot table, the cache's blockstate"),
     ("looks", "gen_looks.py", True, "the 1.69 to 1.75 items and furniture as detailed models of the real objects: restraints, blindfold, gag, clamps, candle, camera, tape, collar, leash, rope, ledger, placard, note, lighter, Molotov (unlit and lit), the cross, stocks, chair and cache; their recipes, loot tables and block states"),
+    ("armor", "gen_armor.py", True, "the plate carrier and the ballistic helmet: their models and sheets (worn and in the hand), the flat armour layers, their recipes"),
     ("damage", "gen_damage.py", True, "crack, scratch, dirt, rain drop and blood overlay textures"),
     ("fx", "gen_fx.py", True, "particle sprites and their definitions, lamp glow, light pool and skid tread textures"),
     ("gui", "gen_gui.py", True, "instrument cluster sheet and the shared screen widgets"),

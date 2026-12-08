@@ -431,7 +431,7 @@ public class ShotgunItem extends Item {
 		double across = (at.x - body.getX()) * rx + (at.z - body.getZ()) * rz;
 		float side = (float) MathHelper.clamp(across / Math.max(0.1, body.getWidth() * 0.5), -1.0, 1.0);
 		Melee.Zone zone = Melee.zone(height, side, body.getHeight() > body.getWidth() * 1.3f);
-		float harm = shell.harmAt(distance) * zone.harm;
+		float harm = BodyArmor.stop(body, zone, shell, shell.harmAt(distance) * zone.harm);
 		// Which of its own sides that is
 		double bodyYaw = Math.toRadians(body.bodyYaw);
 		boolean rightSide = (rx * -Math.cos(bodyYaw) + rz * -Math.sin(bodyYaw)) * side > 0;
