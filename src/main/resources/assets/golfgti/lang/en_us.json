@@ -1824,5 +1824,16 @@
   "item.golfgti.ransom_note.tooltip": "Cut-out letters, pasted on a sheet",
   "block.golfgti.st_andrews_cross.tooltip": "A heavy wooden X-frame with leather cuffs and iron fittings",
   "block.golfgti.stocks.tooltip": "Wooden stocks with iron hinges, a hasp and a padlock",
-  "block.golfgti.interrogation_chair.tooltip": "A sturdy wooden chair with arm and leg straps, bolted to the floor"
+  "block.golfgti.interrogation_chair.tooltip": "A sturdy wooden chair with arm and leg straps, bolted to the floor",
+  "entity.golfgti.patron": "Patron",
+  "item.golfgti.patron_spawn_egg": "Patron Spawn Egg",
+  "message.golfgti.patron_talk_0": "%s: Best night of the week.",
+  "message.golfgti.patron_talk_1": "%s: She's something, isn't she?",
+  "message.golfgti.patron_talk_2": "%s: The barman pours them strong here.",
+  "message.golfgti.patron_talk_3": "%s: Tip the girls. They remember.",
+  "message.golfgti.patron_talk_4": "%s: Wait for the last set. That's when it gets loud.",
+  "message.golfgti.patron_talk_5": "%s: You're in my light.",
+  "subtitles.golfgti.club_cheer": "Crowd cheers",
+  "subtitles.golfgti.club_whistle": "Patron whistles",
+  "subtitles.golfgti.club_applause": "Crowd applauds"
 }

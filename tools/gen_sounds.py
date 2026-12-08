@@ -769,7 +769,8 @@ def speaker_off():
 # ---------------------------------------------------------------- the Vanilla Unicorn
 
 CLUB_BPM = 96          # Club.BEAT: 12.5 ticks to the beat
-CLUB_BARS = 16
+CLUB_BARS = 16         # to a set
+CLUB_SETS = 4          # Club.SETS: the track is this many sets end to end
 
 
 def _wrap(buf, sig, at):
@@ -786,11 +787,218 @@ def _hz(semitones_from_a2):
 _club = {}
 
 
+def _club_bar(s, local):
+    """The root of bar `local` of set `s` and the chord above it, in semitones from A2."""
+    return CLUB_CHORDS[s][local % 4]
+
+
+# Four bars a set, each played four times over. Am Am F E; Dm Dm Bb C; F G Am Am; Am C G F.
+CLUB_CHORDS = (
+    ((0, (12, 15, 19, 22, 26)), (0, (12, 15, 19, 22, 26)), (-4, (8, 12, 15, 19, 24)), (-5, (7, 11, 14, 17, 23))),
+    ((5, (5, 8, 12, 15, 19)), (5, (5, 8, 12, 15, 19)), (1, (13, 17, 20, 24, 27)), (3, (3, 7, 10, 14, 19))),
+    ((-4, (8, 12, 15, 19, 24)), (-2, (10, 14, 17, 20, 24)), (0, (12, 15, 19, 22, 26)), (0, (12, 15, 19, 22, 26))),
+    ((0, (12, 15, 19, 22, 26)), (3, (15, 19, 22, 26, 29)), (-2, (10, 14, 17, 20, 24)), (-4, (8, 12, 15, 19, 24))),
+)
+# The leads, as (beat, note, beats held) over sixteen beats.
+CLUB_LEADS = (
+    [(0.0, 24, 1.0), (1.5, 27, 0.5), (2.0, 29, 1.5), (4.0, 31, 1.0), (5.5, 29, 0.5), (6.0, 27, 1.0), (7.0, 24, 1.0),
+     (8.0, 20, 1.5), (10.0, 24, 1.0), (11.5, 27, 0.5), (12.0, 23, 2.5), (14.5, 19, 0.5), (15.0, 23, 1.0)],
+    [(0.0, 29, 0.5), (0.75, 27, 0.5), (1.5, 24, 1.0), (3.0, 22, 0.5), (3.5, 24, 0.5), (4.0, 20, 1.5), (6.0, 22, 0.5), (6.5, 24, 1.0),
+     (8.0, 25, 1.0), (9.5, 24, 0.5), (10.0, 20, 1.5), (12.0, 27, 1.0), (13.5, 24, 0.5), (14.0, 22, 1.0), (15.0, 19, 1.0)],
+    [(0.0, 24, 3.0), (3.0, 27, 1.0), (4.0, 26, 3.0), (7.0, 29, 1.0), (8.0, 31, 2.0), (10.0, 29, 1.0), (11.0, 27, 1.0), (12.0, 24, 3.5)],
+    [(0.0, 31, 0.5), (0.75, 31, 0.5), (1.5, 29, 0.5), (2.5, 27, 1.0), (4.0, 27, 0.5), (4.75, 31, 0.5), (5.5, 34, 1.5),
+     (8.0, 29, 0.5), (8.75, 29, 0.5), (9.5, 26, 0.5), (10.5, 22, 1.0), (12.0, 24, 0.5), (12.75, 27, 0.5), (13.5, 24, 0.5), (14.5, 20, 1.0)],
+)
+
+
 def club_music():
-    """Sixteen bars for the stage: four on the floor, claps on two and four, a sub bass, a pumping pad, an
-    electric piano off the beat and, in the second half, a lead. Every tail runs round into the start."""
+    """The night's four sets, sixteen bars each and all at the one tempo, so the dancers never lose the beat:
+    a house set (four on the floor, electric piano, a lead in its second half), a broken-beat set in D minor
+    (a syncopated kick, an arpeggio, a bell line), a slow burn (no kick, then half time, then a build) and the
+    peak (an octave bass off the beat, stabs, a riff throughout). Every tail runs round into the start."""
     if "music" in _club:
         return _club["music"]
+    own = np.random.default_rng(1996)
+    beat = 60.0 / CLUB_BPM
+    bars = CLUB_BARS * CLUB_SETS
+    n = int(round(bars * 4 * beat * SR))
+    drums, bass, pad, keys, lead = (np.zeros(n) for _ in range(5))
+
+    t = tt(0.32)
+    kick = np.sin(TAU * (46 * t + (118 / 26.0) * (1 - np.exp(-t * 26)))) * np.exp(-t * 6.5) + 0.25 * np.exp(-t * 900) * own.normal(size=t.size)
+    kick = env_fade(kick, 0.001, 0.03)
+    t = tt(0.3)
+    burst = sum(np.where(t >= d, np.exp(-(t - d) * 55), 0.0) for d in (0.0, 0.011, 0.023)) + 0.6 * np.where(t >= 0.03, np.exp(-(t - 0.03) * 14), 0.0)
+    clap = bandpass(fnoise(t.size, 700, 5000, 0.2, own), 900, 3800) * burst
+    t = tt(0.06)
+    hat = highpass(own.normal(size=t.size), 7000) * np.exp(-t * 85)
+    t = tt(0.3)
+    open_hat = highpass(own.normal(size=t.size), 6500) * np.exp(-t * 13)
+    t = tt(0.08)
+    rim = env_fade(ring(t, [1720.0, 2540.0], [55, 80], [1.0, 0.5]) + 0.3 * highpass(own.normal(size=t.size), 3000) * np.exp(-t * 400), 0.0005, 0.01)
+
+    def bass_note(root, note, length, at):
+        d = length * beat
+        tn = tt(d + 0.08)
+        f = _hz(root - 12 + note)
+        tone = np.tanh(1.6 * (np.sin(TAU * f * tn) + 0.35 * np.sin(TAU * 2 * f * tn) * np.exp(-tn * 6)))
+        _wrap(bass, env_fade(tone * np.exp(-tn * (2.2 if length < 1.0 else 0.6)), 0.006, 0.07), at)
+
+    def stab(notes, at, gain=1.0, decay=4.5):
+        tn = tt(0.9)
+        out = np.zeros(tn.size)
+        for note in notes:
+            f = _hz(note + 12)
+            out += np.sin(TAU * f * tn + 1.8 * np.exp(-tn * 9) * np.sin(TAU * 2 * f * tn)) * np.exp(-tn * decay)
+        _wrap(keys, env_fade(out * gain, 0.003, 0.1), at)
+
+    def lead_note(note, length, at, bell=False):
+        d = length * beat
+        tn = tt(d + (0.6 if bell else 0.25))
+        f = _hz(note + 12)
+        if bell:
+            tone = (np.sin(TAU * f * tn + 1.2 * np.exp(-tn * 5) * np.sin(TAU * 3.5 * f * tn)) + 0.25 * np.sin(TAU * 2 * f * tn)) * np.exp(-tn * 3.2)
+            _wrap(lead, env_fade(tone, 0.002, 0.15), at)
+            return
+        vib = 0.004 * np.sin(TAU * 5.2 * tn) * np.minimum(1.0, tn / 0.25)
+        phase = TAU * f * np.cumsum(1 + vib) / SR
+        tone = np.sin(phase) + 0.3 * np.sin(2 * phase) + 0.12 * np.sin(3 * phase)
+        _wrap(lead, env_fade(tone * np.minimum(1.0, np.exp(-(tn - d) * 14)), 0.02, 0.2), at)
+
+    swing = 0.035
+    depth = np.ones(n)                                                           # how far the pump ducks, by bar
+    for bar in range(bars):
+        s, local = divmod(bar, CLUB_BARS)
+        root, chord = _club_bar(s, local)
+        at = bar * 4 * beat
+        last = local % 4 == 3
+        roll = False
+        if s == 0:
+            for b in range(4):
+                _wrap(drums, kick * 1.1, at + b * beat)
+                if b % 2 == 1:
+                    _wrap(drums, clap * 0.9, at + b * beat)
+                _wrap(drums, hat * 0.5, at + (b + 0.5) * beat)
+                for sixteenth in (0.25, 0.75):
+                    _wrap(drums, hat * (0.24 if sixteenth < 0.5 else 0.17), at + (b + sixteenth) * beat + swing * beat)
+            _wrap(drums, open_hat * 0.34, at + 3.5 * beat)
+            roll = last
+            # bass: off the kick, the root with a lift to the octave and the fifth
+            for step, note, length in ((0.5, 0, 0.45), (1.5, 0, 0.4), (2.25, 12, 0.2), (2.75, 0, 0.6), (3.5, 7 if not last else 10, 0.4)):
+                bass_note(root, note, length, at + step * beat)
+            # electric piano: the chord struck off the beat
+            for step in ((0.75, 2.5) if bar % 2 == 0 else (0.75, 1.75, 3.25)):
+                stab(chord[1:], at + step * beat + (swing * beat if step % 0.5 else 0))
+        elif s == 1:
+            for step in (0.0, 1.5, 2.5) + ((3.75,) if local % 2 else ()):
+                _wrap(drums, kick * 1.1, at + step * beat)
+            for step in (1.0, 3.0):
+                _wrap(drums, clap * 0.85, at + step * beat)
+            for k in range(16):
+                _wrap(drums, hat * (0.36, 0.13, 0.26, 0.13)[k % 4], at + k * 0.25 * beat + (swing * beat if k % 2 else 0))
+            for step in (0.75, 2.25):
+                _wrap(drums, rim * 0.5, at + step * beat)
+            roll = last
+            for step, note, length in ((0.0, 0, 0.6), (0.75, 0, 0.2), (1.5, 12, 0.3), (2.5, 0, 0.5), (3.25, 7, 0.2), (3.5, 10, 0.4)):
+                bass_note(root, note, length, at + step * beat)
+            # an arpeggio through the chord in eighths
+            for e, k in enumerate((0, 1, 2, 3, 2, 1, 2, 3)):
+                stab(chord[1:][k:k + 1], at + e * 0.5 * beat, 1.6 if e % 2 == 0 else 1.1, 7.0)
+        elif s == 2:
+            if local < 4:
+                # only the hats and a soft clap: the floor waits
+                depth[int(at * SR):int((at + 4 * beat) * SR)] = 0.3
+                for b in range(4):
+                    _wrap(drums, hat * 0.4, at + (b + 0.5) * beat)
+                    if b % 2 == 1:
+                        _wrap(drums, clap * 0.35, at + b * beat)
+                bass_note(root, 0, 3.8, at)
+            elif local < 12:
+                # half time
+                for step in (0.0, 2.5):
+                    _wrap(drums, kick * 1.1, at + step * beat)
+                _wrap(drums, clap * 0.9, at + 2 * beat)
+                for e in range(8):
+                    _wrap(drums, hat * (0.42 if e % 2 else 0.2), at + e * 0.5 * beat)
+                _wrap(drums, open_hat * 0.3, at + 3.5 * beat)
+                bass_note(root, 0, 3.2, at)
+                bass_note(root, 7, 0.4, at + 3.5 * beat)
+                stab(chord[1:], at, 0.9, 3.0)
+                stab(chord[2:], at + 2.5 * beat, 0.6, 3.0)
+            else:
+                # the build: the claps double every bar until they run together
+                for b in range(4):
+                    _wrap(drums, kick * 1.1, at + b * beat)
+                    _wrap(drums, hat * 0.45, at + (b + 0.5) * beat)
+                    bass_note(root, 12 if b % 2 else 0, 0.4, at + (b + 0.5) * beat)
+                count = (2, 4, 8, 16)[local - 12]
+                for k in range(count):
+                    _wrap(drums, clap * (0.35 + 0.5 * (local - 12 + k / count) / 4.0), at + (k * 4.0 / count + (1.0 if count == 2 else 0.0)) * beat)
+                stab(chord[1:], at, 0.9, 3.0)
+        else:
+            for b in range(4):
+                _wrap(drums, kick * 1.15, at + b * beat)
+                if b % 2 == 1:
+                    _wrap(drums, clap * 0.95, at + b * beat)
+                _wrap(drums, open_hat * 0.3, at + (b + 0.5) * beat)
+                for k in range(4):
+                    _wrap(drums, hat * (0.3, 0.16, 0.0, 0.2)[k], at + (b + k * 0.25) * beat + (swing * beat if k % 2 else 0))
+                # the bass bounces between the root and its octave, off the kick
+                bass_note(root, 12 if b % 2 else 0, 0.4, at + (b + 0.5) * beat)
+                stab(chord[1:], at + (b + 0.5) * beat, 0.8, 6.0)
+            if last:
+                _wrap(drums, kick * 0.9, at + 3.75 * beat)
+                bass_note(root, 7, 0.2, at + 3.75 * beat)
+            roll = last
+        if roll:
+            for k in range(4):                                                   # a roll into the next four bars
+                _wrap(drums, clap * (0.3 + 0.12 * k), at + (3 + k * 0.25) * beat)
+        # pad: the chord held for the bar, three detuned voices a note
+        tn = tt(4 * beat + 0.5)
+        voice = np.zeros(tn.size)
+        for note in chord:
+            for cents in (-7, 0, 8):
+                f = _hz(note) * 2 ** (cents / 1200.0)
+                ph = own.uniform(0, TAU)
+                voice += sum(np.sin(TAU * f * h * tn + ph * h) / h for h in range(1, 9))
+        bright = (1400 + 500 * (local >= 8), 1100, 1700 + 90 * local, 2000)[s]
+        _wrap(pad, env_fade(lowpass(voice, bright), 0.25, 0.5) * (1.3 if s == 2 else 1.0), at)
+
+    # the leads: the house set's in its second half, the same again with a turn at the end; the bell line likewise;
+    # the slow burn's long notes all through, an octave up at the build; the peak's riff all through
+    for s, line in enumerate(CLUB_LEADS):
+        start = s * CLUB_BARS * 4
+        for rep in range(4):
+            if s < 2 and rep < 2:
+                continue
+            for step, note, length in line:
+                if s == 0 and rep == 3 and step >= 12.0:
+                    note += 3 if step == 12.0 else 5
+                if s == 1 and rep == 3 and step >= 14.0:
+                    note += 5
+                if s == 2 and rep == 3:
+                    note += 12
+                lead_note(note, length, (start + rep * 16 + step) * beat, bell=s == 1)
+
+    # the pump: everything but the drums ducks under each kick and swells back before the next
+    tb = (np.arange(n) / SR) % beat / beat
+    pump = 1.0 - depth * (1.0 - (0.25 + 0.75 * np.minimum(1.0, tb / 0.55) ** 1.5))
+    echo = lambda x, g: x + g * np.roll(x, int(round(0.75 * beat * SR))) + g * g * np.roll(x, int(round(1.5 * beat * SR)))
+    tail = np.zeros(n)
+    k = int(1.1 * SR)
+    tail[:k] = own.normal(size=k) * np.exp(-np.arange(k) / SR * 5.5)
+    room = lambda x: np.fft.irfft(np.fft.rfft(x) * np.fft.rfft(tail), n) / np.sqrt((tail ** 2).sum())
+    norm = lambda x: x / (np.abs(x).max() + 1e-12)
+    drums = norm(drums)
+    keys = norm(echo(keys, 0.3))
+    lead = norm(echo(lead, 0.38))
+    mix = (0.8 * drums + 0.12 * highpass(room(drums), 500)
+           + 0.24 * norm(lowpass(bass, 900)) * (0.3 + 0.7 * pump)
+           + 0.4 * norm(pad) * pump
+           + 0.4 * (keys + 0.5 * room(keys)) * (0.6 + 0.4 * pump)
+           + 0.34 * (lead + 0.6 * room(lead)))
+    _club["music"] = np.tanh(1.4 * mix / np.abs(mix).max())
+    return _club["music"]
     own = np.random.default_rng(1996)
     beat = 60.0 / CLUB_BPM
     n = int(round(CLUB_BARS * 4 * beat * SR))
@@ -960,25 +1168,27 @@ AH_M = ((730, 7), (1090, 8), (2440, 9))
 
 
 def love_moan_f(i):
-    dur, a, b, breath, hold = ((0.75, 335, 262, 0.35, 0.45), (0.42, 290, 372, 0.5, 0.35), (1.05, 300, 228, 0.3, 0.55))[i]
+    dur, a, b, breath, hold = ((0.75, 335, 262, 0.35, 0.45), (0.42, 290, 372, 0.5, 0.35), (1.05, 300, 228, 0.3, 0.55),
+                               (0.9, 305, 398, 0.4, 0.6), (0.3, 365, 328, 0.55, 0.3), (1.35, 348, 236, 0.28, 0.5))[i]
     return _voice(dur, a, b, AH_F, breath, 1987_90 + i, hold)
 
 
 def love_moan_m(i):
-    dur, a, b, breath, hold = ((0.7, 138, 108, 0.3, 0.45), (0.5, 122, 96, 0.45, 0.4))[i]
+    dur, a, b, breath, hold = ((0.7, 138, 108, 0.3, 0.45), (0.5, 122, 96, 0.45, 0.4),
+                               (0.95, 128, 97, 0.35, 0.55), (0.32, 150, 131, 0.5, 0.3))[i]
     return _voice(dur, a, b, AH_M, breath, 1987_95 + i, hold)
 
 
 def love_breath(i):
-    """A breath through an open mouth: out alone, or sharply in and then out."""
+    """A breath through an open mouth: out alone, sharply in and then out, a long one let go, a short one caught."""
     own = np.random.default_rng(1987_80 + i)
-    t = tt(0.9)
+    dur, at, mouth, span = ((0.9, 0.0, 1300, 0.55), (0.9, 0.32, 1300, 0.55), (1.3, 0.0, 1050, 0.9), (0.6, 0.2, 1600, 0.3))[i]
+    t = tt(dur)
     n = len(t)
-    out = _formant(fnoise(n, 300, 7000, 0.8, own), 1300, 1.6)
-    at = 0.0 if i == 0 else 0.32
-    y = out * np.sin(np.pi * np.clip((t - at) / 0.55, 0, 1)) ** 2 * np.exp(-np.maximum(t - at - 0.1, 0) * 3)
-    if i:
-        y += 0.5 * _formant(fnoise(n, 800, 9000, 0.4, own), 2600, 1.4) * np.sin(np.pi * np.clip(t / 0.28, 0, 1)) ** 2
+    out = _formant(fnoise(n, 300, 7000, 0.8, own), mouth, 1.6)
+    y = out * np.sin(np.pi * np.clip((t - at) / span, 0, 1)) ** 2 * np.exp(-np.maximum(t - at - 0.1, 0) * 3)
+    if at:
+        y += 0.5 * _formant(fnoise(n, 800, 9000, 0.4, own), 2600, 1.4) * np.sin(np.pi * np.clip(t / (at - 0.04), 0, 1)) ** 2
     return env_fade(y, 0.01, 0.1)
 
 
@@ -1003,6 +1213,85 @@ def bed_creak(i):
     y = y / np.abs(y).max() * np.sin(np.pi * np.clip(t / 0.2, 0, 1)) ** 2
     thump = np.sin(TAU * 85 * t) * np.exp(-t * 28) * 0.8 + lowpass(fnoise(n, 60, 900, 1.0, own), 400) * np.exp(-t * 30) * 0.3
     return env_fade(0.7 * y + thump, 0.004, 0.06)
+
+
+def _mix_at(out, sig, at):
+    """Adds sig into out at `at` seconds, cut off at the end."""
+    i = max(0, int(round(at * SR)))
+    k = min(len(sig), len(out) - i)
+    if k > 0:
+        out[i:i + k] += sig[:k]
+
+
+WOO = ((420, 6), (850, 7), (2500, 9))
+
+
+def _handclap(own, bright):
+    t = tt(0.09)
+    return bandpass(own.normal(size=t.size), 900 * bright, 4200 * bright) * np.exp(-t * 70)
+
+
+def club_cheer(i):
+    """The house lets go at once: a dozen or so voices, "woo" from some and "yeah" from others, over hands."""
+    own = np.random.default_rng(1999_0 + i)
+    dur = (1.9, 2.5, 1.5)[i]
+    out = np.zeros(int(dur * SR))
+    for v in range((11, 15, 8)[i]):
+        woman = own.random() < 0.45
+        length = own.uniform(0.55, 1.1) * min(1.0, dur / 1.9)
+        if own.random() < 0.6:
+            f0 = own.uniform(330, 440) if woman else own.uniform(170, 230)
+            cry = _voice(length, f0, f0 * own.uniform(1.35, 1.7), WOO, 0.25, 1999_100 + 37 * i + v, 0.6)
+        else:
+            f0 = own.uniform(250, 320) if woman else own.uniform(125, 165)
+            cry = _voice(length, f0 * 1.15, f0 * 0.85, AH_F if woman else AH_M, 0.4, 1999_100 + 37 * i + v, 0.5)
+        _mix_at(out, cry * own.uniform(0.5, 1.0), own.uniform(0.0, 0.45 * dur))
+    out /= np.abs(out).max() + 1e-12
+    hands = np.zeros(len(out))
+    for p in range(9):
+        every = own.uniform(0.2, 0.28)
+        clap = _handclap(own, own.uniform(0.8, 1.3)) * own.uniform(0.4, 1.0)
+        at = own.uniform(0.1, 0.4)
+        while at < dur - 0.3:
+            _mix_at(hands, clap, at + own.normal(0, 0.012))
+            at += every
+    t = np.arange(len(out)) / SR
+    swell = np.clip(t / 0.25, 0, 1) * np.clip((dur - t) / (0.5 * dur), 0, 1)
+    return env_fade((out + 0.35 * hands / (np.abs(hands).max() + 1e-12)) * swell, 0.01, 0.2)
+
+
+def club_whistle(i):
+    """Two fingers in the mouth: up and held, or up, down and up again."""
+    own = np.random.default_rng(1999_50 + i)
+    dur = (0.75, 1.05)[i]
+    t = tt(dur)
+    if i == 0:
+        f = _contour(t, dur, ((0.0, 1500), (0.25, 3000), (0.8, 3150), (1.0, 2700)))
+        env = np.clip(t / 0.03, 0, 1) * np.clip((dur - t) / 0.08, 0, 1)
+    else:
+        f = _contour(t, dur, ((0.0, 1400), (0.3, 3000), (0.42, 2900), (0.5, 1500), (0.75, 3100), (1.0, 1300)))
+        env = np.clip(t / 0.03, 0, 1) * np.clip((dur - t) / 0.1, 0, 1) * (1 - 0.9 * np.exp(-((t / dur - 0.47) / 0.035) ** 2))
+    f = f * (1 + 0.004 * lowpass(own.normal(size=t.size), 30))
+    ph = TAU * np.cumsum(f) / SR
+    tone = np.sin(ph) + 0.12 * np.sin(2 * ph) + 0.06 * bandpass(own.normal(size=t.size), 2000, 6000)
+    return env_fade(tone * env, 0.005, 0.03)
+
+
+def club_applause():
+    """Hands from all over the room: thin at first, full, and then thinning out."""
+    own = np.random.default_rng(1999_70)
+    dur = 3.4
+    out = np.zeros(int(dur * SR))
+    for p in range(22):
+        every = own.uniform(0.17, 0.3)
+        clap = _handclap(own, own.uniform(0.7, 1.4)) * own.uniform(0.3, 1.0)
+        at = own.uniform(0.0, 0.7)
+        stop = dur - own.uniform(0.2, 1.4)
+        while at < stop:
+            _mix_at(out, clap * own.uniform(0.7, 1.0), at + own.normal(0, 0.01))
+            at += every
+    t = np.arange(len(out)) / SR
+    return env_fade(out * np.clip(t / 0.5, 0.2, 1) * np.clip((dur - t) / 1.2, 0, 1), 0.01, 0.2)
 
 
 # ---------------------------------------------------------------- violence: voices and flesh
@@ -1239,11 +1528,18 @@ def main(only=()):
         "bone_snap": (bone_snap, -3, 0), "bandage_wrap": (bandage_wrap, -10, 0), "tourniquet_tighten": (tourniquet_tighten, -8, 0),
         "match_strike": (match_strike, -10, 0), "dynamite_throw": (dynamite_throw, -9, 0), "champagne_pop": (champagne_pop, -5, 0),
         "stage_switch": (stage_switch, -8, 0), "speaker_on": (speaker_on, -7, 0), "speaker_off": (speaker_off, -9, 0),
-        "love_kiss": (love_kiss, -14, 0), "love_breath_1": (lambda: love_breath(0), -16, 0), "love_breath_2": (lambda: love_breath(1), -16, 0),
-        "love_moan_f_1": (lambda: love_moan_f(0), -9, 0), "love_moan_f_2": (lambda: love_moan_f(1), -9, 0),
-        "love_moan_f_3": (lambda: love_moan_f(2), -9, 0), "love_moan_m_1": (lambda: love_moan_m(0), -10, 0),
-        "love_moan_m_2": (lambda: love_moan_m(1), -10, 0), "bed_creak_1": (lambda: bed_creak(0), -12, 0), "bed_creak_2": (lambda: bed_creak(1), -12, 0),
+        "love_kiss": (love_kiss, -14, 0), "bed_creak_1": (lambda: bed_creak(0), -12, 0), "bed_creak_2": (lambda: bed_creak(1), -12, 0),
+        "club_applause": (club_applause, -9, 0),
     }
+    for i in range(4):
+        sounds["love_breath_%d" % (i + 1)] = ((lambda i=i: love_breath(i)), -16, 0)
+        sounds["love_moan_m_%d" % (i + 1)] = ((lambda i=i: love_moan_m(i)), -10, 0)
+    for i in range(6):
+        sounds["love_moan_f_%d" % (i + 1)] = ((lambda i=i: love_moan_f(i)), -9, 0)
+    for i in range(3):
+        sounds["club_cheer_%d" % (i + 1)] = ((lambda i=i: club_cheer(i)), -8, 0)
+    for i in range(2):
+        sounds["club_whistle_%d" % (i + 1)] = ((lambda i=i: club_whistle(i)), -11, 0)
     sounds.update(violence_sounds())
     for name, (fn, pk, lp) in sounds.items():
         if not only or name in only:

@@ -33,6 +33,7 @@ public class CitizenRenderer extends MobEntityRenderer<VillagerEntity, CitizenMo
 		super(context, new CitizenModel(context.getPart(CitizenModel.LAYER)), 0.5f);
 		addFeature(new JobLayer(this));
 		addFeature(new BodyLayer(this));
+		addFeature(new FaceLayer<>(this));
 		addFeature(new HeldItemFeatureRenderer<>(this, context.getHeldItemRenderer()));
 	}
 

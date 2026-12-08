@@ -138,7 +138,20 @@ class Plan:
     def tyres(self, x, y, z, count):
         self.put(x, y, z, "golfgti:tyre_stack", {"tyres": str(count)})
 
+    def thresholds(self):
+        """Takes up every carpet that would shut the villagers out. One stands 1.95 high and a carpet lifts them a sixteenth,
+        which does not go under a lintel two blocks above the floor: so none beside a door, and none under a ceiling that low.
+        A carpet laid on a post is a table top and stays."""
+        solid = lambda b: b != "minecraft:air" and not b.endswith(("lantern", "_light", "_carpet", "candle", "_button")) and b != "minecraft:chain"
+        for (x, y, z), (block, props, nbt) in list(self.blocks.items()):
+            if not block.endswith("_carpet") or self.blocks.get((x, y - 1, z), ("",))[0].endswith(("_fence", "_wall")):
+                continue
+            door = any(self.blocks.get((x + dx, y, z + dz), ("",))[0].endswith("_door") for dx in (-1, 0, 1) for dz in (-1, 0, 1))
+            if door or solid(self.blocks.get((x, y + 2, z), ("minecraft:air",))[0]):
+                self.blocks[(x, y, z)] = ("minecraft:air", {}, None)
+
     def to_nbt(self):
+        self.thresholds()
         palette, index = [], {}
         out = []
         for (x, y, z), (block, props, nbt) in sorted(self.blocks.items(), key=lambda kv: (kv[0][1], kv[0][0], kv[0][2])):

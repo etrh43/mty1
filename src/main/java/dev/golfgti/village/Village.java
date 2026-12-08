@@ -169,6 +169,10 @@ public final class Village {
 			EntityType.Builder.<MechanicEntity>create(MechanicEntity::new, SpawnGroup.MISC).dimensions(0.6f, 1.9f).eyeHeight(1.62f).maxTrackingRange(10).build("garage_mechanic"));
 	public static final EntityType<BartenderEntity> BARTENDER = Registry.register(Registries.ENTITY_TYPE, GolfGti.id("bartender"),
 			EntityType.Builder.<BartenderEntity>create(BartenderEntity::new, SpawnGroup.MISC).dimensions(0.6f, 1.9f).eyeHeight(1.62f).maxTrackingRange(10).build("bartender"));
+	public static final EntityType<PatronEntity> PATRON = Registry.register(Registries.ENTITY_TYPE, GolfGti.id("patron"),
+			EntityType.Builder.<PatronEntity>create(PatronEntity::new, SpawnGroup.MISC).dimensions(0.6f, 1.9f).eyeHeight(1.62f).maxTrackingRange(10).build("patron"));
+	public static final Item PATRON_SPAWN_EGG = Registry.register(Registries.ITEM, GolfGti.id("patron_spawn_egg"),
+			new SpawnEggItem(PATRON, 0x2A3C6E, 0xE84C9A, new Item.Settings()));
 	public static final EntityType<DancerEntity> DANCER = Registry.register(Registries.ENTITY_TYPE, GolfGti.id("dancer"),
 			EntityType.Builder.<DancerEntity>create(DancerEntity::new, SpawnGroup.MISC).dimensions(0.6f, 1.8f).eyeHeight(1.55f).maxTrackingRange(10).build("dancer"));
 	public static final Item CAR_DEALER_SPAWN_EGG = Registry.register(Registries.ITEM, GolfGti.id("car_dealer_spawn_egg"),
@@ -189,7 +193,7 @@ public final class Village {
 	public static final List<Item> ITEMS = List.of(DEALER_DESK_ITEM, DEALERSHIP_SIGN_ITEM, PRICE_BOARD_ITEM, KEY_CABINET_ITEM, SHOWROOM_TILE_ITEM,
 			TYRE_STACK_ITEM, TOOL_CHEST_ITEM, OIL_DRUM_ITEM, TRAFFIC_CONE_ITEM, ROLLER_SHUTTER_ITEM, UNICORN_SIGN_ITEM, DANCE_POLE_ITEM,
 			VELVET_ROPE_ITEM, VIP_PASS, CHAMPAGNE, Club.STAGE_LIGHT_ITEM, Club.SPEAKER_ITEM, Club.STAGE_CURTAIN_ITEM, Club.GLORYHOLE_ITEM, Club.STALL_WINDOW_ITEM, Club.STALL_HOLE_ITEM, Club.STALL_LEDGE_ITEM, Club.TOILET_ITEM,
-			CAR_DEALER_SPAWN_EGG, GARAGE_MECHANIC_SPAWN_EGG, BARTENDER_SPAWN_EGG, DANCER_SPAWN_EGG, STREETWALKER_SPAWN_EGG);
+			CAR_DEALER_SPAWN_EGG, GARAGE_MECHANIC_SPAWN_EGG, BARTENDER_SPAWN_EGG, DANCER_SPAWN_EGG, STREETWALKER_SPAWN_EGG, PATRON_SPAWN_EGG);
 
 	private static AbstractBlock.Settings metal() {
 		return AbstractBlock.Settings.create().strength(2.0f, 6.0f).sounds(BlockSoundGroup.METAL).nonOpaque();
@@ -238,6 +242,7 @@ public final class Village {
 		FabricDefaultAttributeRegistry.register(GARAGE_MECHANIC, ShopNpc.attributes());
 		FabricDefaultAttributeRegistry.register(BARTENDER, ShopNpc.attributes());
 		FabricDefaultAttributeRegistry.register(DANCER, ShopNpc.attributes());
+		FabricDefaultAttributeRegistry.register(PATRON, ShopNpc.attributes());
 		ServerLifecycleEvents.SERVER_STARTING.register(Village::injectIntoPools);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> { VillageCommand.register(dispatcher); Will.register(dispatcher); Performing.register(dispatcher); });
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {

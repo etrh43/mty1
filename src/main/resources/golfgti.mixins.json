@@ -3,7 +3,8 @@
   "package": "dev.golfgti.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-"FloatingAccessor", "LivingEntityAccessor", "MobEntityMixin", "PoolStructurePieceMixin", "StructurePoolAccessor", "StructurePoolGeneratorMixin"],
+"FloatingAccessor", "LivingEntityAccessor", "MobEntityMixin", "PoolStructurePieceMixin", "StructurePoolAccessor", "StructurePoolGeneratorMixin",
+    "VillagerEntityMixin"],
   "injectors": {
     "defaultRequire": 1
   }
