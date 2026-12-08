@@ -832,6 +832,7 @@ public class DancerEntity extends PathAwareEntity {
 			world.spawnParticles(ParticleTypes.HEART, getX(), getY() + 1.6, getZ(), 5, 0.4, 0.3, 0.4, 0.0);
 			playSound(Club.TIP, 0.7f, 0.95f + 0.1f * this.random.nextFloat());
 			world.sendEntityStatus(this, this.random.nextBoolean() ? KISS : WAVE);
+			PatronEntity.rouse(this);
 			if (this.vip && this.settled) {
 				tipped(player, given);
 				if ((mode() == PRIVATE || mode() == LAP) && this.guest == player) {
@@ -853,6 +854,15 @@ public class DancerEntity extends PathAwareEntity {
 	public void show(int look, int costume) {
 		setAppearance(look, costume);
 		setMode(PRIVATE);
+	}
+
+	/** A patron of the house has handed her an emerald: she answers him as she would anyone. */
+	void thanked() {
+		if (getWorld() instanceof ServerWorld world) {
+			world.spawnParticles(ParticleTypes.HEART, getX(), getY() + 1.6, getZ(), 3, 0.4, 0.3, 0.4, 0.0);
+			playSound(Club.TIP, 0.6f, 0.95f + 0.1f * this.random.nextFloat());
+			world.sendEntityStatus(this, this.random.nextBoolean() ? KISS : WAVE);
+		}
 	}
 
 	@Override

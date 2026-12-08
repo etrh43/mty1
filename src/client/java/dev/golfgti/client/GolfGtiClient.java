@@ -50,6 +50,8 @@ public class GolfGtiClient implements ClientModInitializer {
 		EntityModelLayerRegistry.registerModelLayer(dev.golfgti.client.render.DancerModel.LAYER, dev.golfgti.client.render.DancerModel::data);
 		EntityRendererRegistry.register(Village.BARTENDER, context -> new ShopNpcRenderer<>(context, ShopNpcModel.BARTENDER, true, "bartender"));
 		EntityRendererRegistry.register(Village.DANCER, dev.golfgti.client.render.DancerRenderer::new);
+		EntityModelLayerRegistry.registerModelLayer(dev.golfgti.client.render.PatronModel.LAYER, dev.golfgti.client.render.PatronModel::data);
+		EntityRendererRegistry.register(Village.PATRON, dev.golfgti.client.render.PatronRenderer::new);
 		EntityRendererRegistry.register(Village.STREETWALKER, dev.golfgti.client.render.DancerRenderer::new);
 		EntityModelLayerRegistry.registerModelLayer(dev.golfgti.client.render.CitizenModel.LAYER, dev.golfgti.client.render.CitizenModel::data);
 		// Over the game's own: the people of the villages are people
@@ -133,6 +135,7 @@ public class GolfGtiClient implements ClientModInitializer {
 			@Override
 			public void reload(ResourceManager manager) {
 				CarMesh.load(manager);
+				dev.golfgti.client.render.FaceLayer.reload();
 			}
 		});
 

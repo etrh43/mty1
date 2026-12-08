@@ -456,6 +456,11 @@ def bartender():
     save(skin_chars.bartender(), "entity", "npc", "bartender.png")
 
 
+def patrons():
+    for i in range(len(skin_chars.PATRONS)):
+        save(skin_chars.patron(i), "entity", "npc", "patron_%d.png" % i)
+
+
 def dancer():
     for look, (name, *_) in enumerate(dancer_art.LOOKS):
         for c, costume in enumerate(dancer_art.COSTUMES):
@@ -482,6 +487,14 @@ NAMES = {
     "block.golfgti.dance_pole": ("Dance Pole", "Шест для танцев"),
     "entity.golfgti.bartender": ("Bartender", "Бармен"),
     "entity.golfgti.dancer": ("Dancer", "Танцовщица"),
+    "entity.golfgti.patron": ("Patron", "Посетитель"),
+    "item.golfgti.patron_spawn_egg": ("Patron Spawn Egg", "Яйцо призыва посетителя"),
+    "message.golfgti.patron_talk_0": ("%s: Best night of the week.", "%s: Лучший вечер недели."),
+    "message.golfgti.patron_talk_1": ("%s: She's something, isn't she?", "%s: Хороша, правда?"),
+    "message.golfgti.patron_talk_2": ("%s: The barman pours them strong here.", "%s: Бармен здесь наливает крепко."),
+    "message.golfgti.patron_talk_3": ("%s: Tip the girls. They remember.", "%s: Не жалей чаевых. Девушки это помнят."),
+    "message.golfgti.patron_talk_4": ("%s: Wait for the last set. That's when it gets loud.", "%s: Дождись последнего сета. Тогда здесь шумно."),
+    "message.golfgti.patron_talk_5": ("%s: You're in my light.", "%s: Ты мне сцену загораживаешь."),
     "item.golfgti.bartender_spawn_egg": ("Bartender Spawn Egg", "Яйцо призыва бармена"),
     "item.golfgti.dancer_spawn_egg": ("Dancer Spawn Egg", "Яйцо призыва танцовщицы"),
     "entity.golfgti.streetwalker": ("Streetwalker", "Ночная бабочка"),
@@ -601,6 +614,9 @@ NAMES = {
     "subtitles.golfgti.blood_drip": ("Blood drips", "Капает кровь"),
     "subtitles.golfgti.club_music": ("Club music plays", "Играет клубная музыка"),
     "subtitles.golfgti.club_tip": ("Tip taken", "Чаевые приняты"),
+    "subtitles.golfgti.club_cheer": ("Crowd cheers", "Публика ликует"),
+    "subtitles.golfgti.club_whistle": ("Patron whistles", "Посетитель свистит"),
+    "subtitles.golfgti.club_applause": ("Crowd applauds", "Публика аплодирует"),
     "subtitles.golfgti.melee_swing_light": ("Weapon swings", "Взмах оружия"),
     "subtitles.golfgti.melee_swing_heavy": ("Heavy weapon swings", "Взмах тяжёлого оружия"),
     "subtitles.golfgti.melee_cut": ("Blade cuts flesh", "Клинок рассекает плоть"),
@@ -638,9 +654,9 @@ def names():
 def main():
     for build in (dealership_sign, price_board, key_cabinet, showroom_tile, tyre_stack, tool_chest, oil_drum, traffic_cone, roller_shutter,
                   unicorn_sign, dance_pole, velvet_rope, vip_room, stage_light, club_speaker, stage_curtain, gloryhole,
-                  stall_window, stall_ledge, stall_hole, toilet, car_dealer, garage_mechanic, bartender, dancer):
+                  stall_window, stall_ledge, stall_hole, toilet, car_dealer, garage_mechanic, bartender, patrons, dancer):
         build()
-    for egg in ("car_dealer_spawn_egg", "garage_mechanic_spawn_egg", "bartender_spawn_egg", "dancer_spawn_egg", "streetwalker_spawn_egg"):
+    for egg in ("car_dealer_spawn_egg", "garage_mechanic_spawn_egg", "bartender_spawn_egg", "dancer_spawn_egg", "streetwalker_spawn_egg", "patron_spawn_egg"):
         write_json({"parent": "minecraft:item/template_spawn_egg"}, ASSETS, "models", "item", egg + ".json")
     names()
     print("village blocks and shopkeepers written")

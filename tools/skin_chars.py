@@ -233,3 +233,45 @@ def outfit(name, jacket, shirt, accent, legs=None):
         s.on(box, "front", 1, 0, 1, 3, legs, 0.0, "cloth"); s.on(box, "front", 6, 0, 6, 3, legs, 0.0, "cloth")
         s.on(box, "front", 3, 5, 4, 5, accent, 0.0)
     return s.image()
+
+
+# The club's patrons: (skin, hair, eyes, top, its trim, legs, shoes, long hair, a jacket open over the top)
+PATRONS = (
+    ((222, 176, 138), (64, 44, 30), (70, 100, 150), (36, 60, 110), (220, 220, 226), (40, 42, 52), (20, 20, 24), False, True),
+    ((176, 124, 90), (22, 20, 22), (60, 44, 30), (150, 30, 44), (30, 30, 34), (30, 30, 36), (236, 236, 236), False, False),
+    ((236, 196, 164), (170, 120, 60), (80, 120, 90), (238, 238, 240), (40, 40, 48), (52, 70, 110), (90, 60, 40), False, False),
+    ((120, 80, 58), (16, 14, 14), (50, 36, 26), (60, 60, 68), (214, 180, 80), (24, 24, 28), (16, 16, 18), False, True),
+    ((230, 184, 150), (120, 44, 30), (60, 110, 80), (24, 24, 30), (232, 76, 154), (24, 24, 30), (232, 76, 154), True, False),
+    ((204, 156, 120), (30, 24, 26), (80, 60, 40), (110, 40, 120), (240, 220, 240), (40, 40, 60), (20, 20, 24), True, True),
+)
+
+
+def patron(i):
+    """A guest of the Vanilla Unicorn dressed for a night out: four men and two women (PatronEntity.LOOKS)."""
+    skin, hr, eye, top, trim, legs, shoes, long_hair, jacket = PATRONS[i]
+    s = Skin()
+    face(s, skin, hr, eye, brow=tone(hr, 0.1), mouth=(176, 70, 84) if long_hair else (160, 92, 84))
+    hair(s, hr, front_rows=2 if long_hair else 1, back_rows=8 if long_hair else 4 + i % 2, part_left=i % 2 == 0)
+    s.box(*BODY, top)
+    if jacket:
+        dark = tone(top, -0.35)
+        for sd in ("left", "right", "back"):
+            s.on(BODY, sd, 0, 0, 7 if sd == "back" else 3, 11, dark, 0.0, "cloth")
+        s.on(BODY, "front", 0, 0, 1, 11, dark, 0.0, "cloth")
+        s.on(BODY, "front", 6, 0, 7, 11, dark, 0.0, "cloth")
+        s.box(*ARM, dark)
+    else:
+        s.box(*ARM, top)
+        s.band(ARM, 0, 3, top, 0.05)
+    # a collar or a neckline, and the trim at the hem
+    s.on(BODY, "front", 3, 0, 4, 1 if long_hair else 0, skin if long_hair else trim, 0.0, "skin" if long_hair else "cloth")
+    s.band(BODY, 10, 11, trim if not jacket else tone(legs, -0.2), 0.0)
+    if long_hair or i == 1:
+        s.band(ARM, 4, 11, skin, 0.0, "skin")                                                                 # short sleeves
+    else:
+        s.band(ARM, 10, 11, skin, 0.0, "skin")
+    s.on(ARM, "bottom", 0, 0, 3, 3, skin, -0.05)
+    s.box(*LEG, legs)
+    s.band(LEG, 10, 11, shoes, 0.0)
+    s.on(LEG, "bottom", 0, 0, 3, 3, tone(shoes, -0.3), 0.0)
+    return s.image()

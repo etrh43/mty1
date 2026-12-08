@@ -15,6 +15,7 @@ public class LawmanRenderer extends MobEntityRenderer<LawmanEntity, LawmanModel>
 	public LawmanRenderer(EntityRendererFactory.Context context) {
 		super(context, new LawmanModel(context.getPart(LawmanModel.LAYER)), 0.5f);
 		addFeature(new HeldItemFeatureRenderer<>(this, context.getHeldItemRenderer()));
+		addFeature(new FaceLayer<>(this));
 	}
 
 	@Override

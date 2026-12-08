@@ -29,6 +29,9 @@ import net.minecraft.util.Identifier;
 public final class Club {
 	/** The music's beat, in ticks: the track is at 96 to the minute, and the dancers keep to it. */
 	public static final float BEAT = 12.5f;
+	/** The track is four sets of sixteen bars, one after another: how many, and how long each is in ticks. */
+	public static final int SETS = 4;
+	public static final float SET_TICKS = 16 * 4 * BEAT;
 
 	public static final Block STAGE_LIGHT = Registry.register(Registries.BLOCK, GolfGti.id("stage_light"),
 			new StageLightBlock(AbstractBlock.Settings.create().strength(1.5f, 6.0f).sounds(BlockSoundGroup.METAL).nonOpaque().luminance(state -> 9)));
@@ -83,6 +86,10 @@ public final class Club {
 	public static final SoundEvent MUSIC_MUFFLED = sound("club_music_muffled");
 	public static final SoundEvent CROWD = sound("club_crowd");
 	public static final SoundEvent TIP = sound("club_tip");
+	/** The house answering the stage: voices, a whistle, hands. */
+	public static final SoundEvent CHEER = sound("club_cheer");
+	public static final SoundEvent WHISTLE = sound("club_whistle");
+	public static final SoundEvent APPLAUSE = sound("club_applause");
 
 	private Club() {
 	}

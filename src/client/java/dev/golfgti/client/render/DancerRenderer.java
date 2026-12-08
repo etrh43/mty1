@@ -29,6 +29,7 @@ public class DancerRenderer extends MobEntityRenderer<DancerEntity, DancerModel>
 
 	public DancerRenderer(EntityRendererFactory.Context context) {
 		super(context, new DancerModel(context.getPart(DancerModel.LAYER)), 0.4f);
+		addFeature(new FaceLayer<>(this));
 	}
 
 	@Override
@@ -39,7 +40,7 @@ public class DancerRenderer extends MobEntityRenderer<DancerEntity, DancerModel>
 			float x = -MathHelper.sin(yaw) * DancerEntity.POLE;
 			float z = MathHelper.cos(yaw) * DancerEntity.POLE;
 			matrices.translate(x, 0f, z);
-			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(DancerModel.turn(DancerModel.time(dancer, animationProgress))));
+			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(DancerModel.turn(dancer, DancerModel.time(dancer, animationProgress))));
 			matrices.translate(-x, 0f, -z);
 		}
 		super.setupTransforms(dancer, matrices, animationProgress, bodyYaw, tickDelta, scale);

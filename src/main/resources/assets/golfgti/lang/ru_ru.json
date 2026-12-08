@@ -1824,5 +1824,16 @@
   "item.golfgti.ransom_note.tooltip": "Вырезанные буквы, наклеенные на лист",
   "block.golfgti.st_andrews_cross.tooltip": "Тяжёлый деревянный X-образный каркас с кожаными манжетами и железными скобами",
   "block.golfgti.stocks.tooltip": "Деревянные колодки с железными петлями, засовом и навесным замком",
-  "block.golfgti.interrogation_chair.tooltip": "Прочный деревянный стул с ремнями для рук и ног, прикрученный к полу"
+  "block.golfgti.interrogation_chair.tooltip": "Прочный деревянный стул с ремнями для рук и ног, прикрученный к полу",
+  "entity.golfgti.patron": "Посетитель",
+  "item.golfgti.patron_spawn_egg": "Яйцо призыва посетителя",
+  "message.golfgti.patron_talk_0": "%s: Лучший вечер недели.",
+  "message.golfgti.patron_talk_1": "%s: Хороша, правда?",
+  "message.golfgti.patron_talk_2": "%s: Бармен здесь наливает крепко.",
+  "message.golfgti.patron_talk_3": "%s: Не жалей чаевых. Девушки это помнят.",
+  "message.golfgti.patron_talk_4": "%s: Дождись последнего сета. Тогда здесь шумно.",
+  "message.golfgti.patron_talk_5": "%s: Ты мне сцену загораживаешь.",
+  "subtitles.golfgti.club_cheer": "Публика ликует",
+  "subtitles.golfgti.club_whistle": "Посетитель свистит",
+  "subtitles.golfgti.club_applause": "Публика аплодирует"
 }
