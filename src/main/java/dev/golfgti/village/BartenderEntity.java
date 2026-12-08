@@ -30,6 +30,14 @@ public class BartenderEntity extends MechanicEntity {
 	}
 
 	@Override
+	protected void mobTick() {
+		super.mobTick();
+		if (!this.vip && this.age % 300 == 40) {
+			PatronEntity.keep(this);
+		}
+	}
+
+	@Override
 	protected Text getDefaultName() {
 		return this.vip ? Text.translatable("entity.golfgti.vip_host") : super.getDefaultName();
 	}

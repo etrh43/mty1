@@ -55,6 +55,8 @@ public class DancerModel extends SinglePartEntityModel<DancerEntity> {
 	/** Degrees a tick each one goes round the pole. */
 	private static final float[] SPEED = {2.25f, 9f, 1.2f, 3f, 0.8f, 1.6f, 0.8f, 0.5f};
 	private static final int CYCLE = 1375;
+	/** Scratch for {@link #routineAt}: the render thread's alone. */
+	private static final int[] ORDER = new int[LENGTH.length];
 	/** A sway from side to side and back is two beats of the music, a step to each. */
 	private static final float SWAY = 2f * Club.BEAT;
 	/** She is furthest over on the beat, not passing through the middle. */
@@ -280,22 +282,45 @@ public class DancerModel extends SinglePartEntityModel<DancerEntity> {
 	}
 
 	/** How far round the pole she has gone by then, in degrees: the routines turn at different speeds. */
-	public static float turn(float time) {
+	public static float turn(DancerEntity dancer, float time) {
 		float full = 0f;
 		for (int i = 0; i < LENGTH.length; i++) {
 			full += LENGTH[i] * SPEED[i];
 		}
-		float rounds = MathHelper.floor(time / CYCLE);
-		float within = time - rounds * CYCLE;
+		int rounds = MathHelper.floor(time / CYCLE);
+		float within = time - (float) rounds * CYCLE;
 		float angle = rounds * full;
+		int seed = dancer.getUuid().hashCode();
 		for (int i = 0; i < LENGTH.length; i++) {
-			if (within < LENGTH[i]) {
-				return angle + within * SPEED[i];
+			int which = routineAt(seed, rounds, i);
+			if (within < LENGTH[which]) {
+				return angle + within * SPEED[which];
 			}
-			angle += LENGTH[i] * SPEED[i];
-			within -= LENGTH[i];
+			angle += LENGTH[which] * SPEED[which];
+			within -= LENGTH[which];
 		}
 		return angle;
+	}
+
+	/**
+	 * Which routine is danced in the given place of a round. No two dancers keep the same order and none keeps hers
+	 * from one round to the next: the eight are shuffled by who she is and which round it is. A round is always all
+	 * eight, so it lasts as long and turns her as far whatever the order.
+	 */
+	public static int routineAt(int seed, int round, int place) {
+		int[] order = ORDER;
+		for (int i = 0; i < order.length; i++) {
+			order[i] = i;
+		}
+		long state = (seed * 0x9E3779B97F4A7C15L) ^ (round * 0xC2B2AE3D27D4EB4FL);
+		for (int i = order.length - 1; i > 0; i--) {
+			state = state * 6364136223846793005L + 1442695040888963407L;
+			int j = (int) Long.remainderUnsigned(state >>> 33, i + 1);
+			int swap = order[i];
+			order[i] = order[j];
+			order[j] = swap;
+		}
+		return order[place];
 	}
 
 	@Override
@@ -341,7 +366,7 @@ public class DancerModel extends SinglePartEntityModel<DancerEntity> {
 			return;
 		}
 		switch (dancer.mode()) {
-			case DancerEntity.ON_POLE -> atPole(time(dancer, age));
+			case DancerEntity.ON_POLE -> atPole(dancer.getUuid().hashCode(), time(dancer, age));
 			case DancerEntity.PRIVATE -> routine(PRIVATE, beat(age), p);
 			case DancerEntity.LAP -> routine(LAP_DANCE, beat(age), p);
 			case DancerEntity.STREET -> corner(dancer, limbAngle, limbDistance, age, p);
@@ -385,7 +410,7 @@ public class DancerModel extends SinglePartEntityModel<DancerEntity> {
 			float heading = yaw * MathHelper.RADIANS_PER_DEGREE;
 			float x = -MathHelper.sin(heading) * DancerEntity.POLE * 16f;
 			float z = MathHelper.cos(heading) * DancerEntity.POLE * 16f;
-			m.translate(x, 0f, z).rotateY(turn(time(dancer, age)) * MathHelper.RADIANS_PER_DEGREE).translate(-x, 0f, -z);
+			m.translate(x, 0f, z).rotateY(turn(dancer, time(dancer, age)) * MathHelper.RADIANS_PER_DEGREE).translate(-x, 0f, -z);
 		}
 		m.rotateY((180f - yaw) * MathHelper.RADIANS_PER_DEGREE).scale(-1f, -1f, 1f).scale(figure.height()).translate(0f, -24.016f + this.base.pivotY, 0f);
 		m.rotateZYX(this.hips.roll, this.hips.yaw, this.hips.pitch);
@@ -464,17 +489,20 @@ public class DancerModel extends SinglePartEntityModel<DancerEntity> {
 	}
 
 	/** The pose of the routine she is in, passing into the next one over its last moments. */
-	private void atPole(float time) {
-		float within = time - MathHelper.floor(time / CYCLE) * CYCLE;
-		int which = 0;
-		while (within >= LENGTH[which]) {
+	private void atPole(int seed, float time) {
+		int round = MathHelper.floor(time / CYCLE);
+		float within = time - (float) round * CYCLE;
+		int place = 0;
+		int which = routineAt(seed, round, 0);
+		while (place < LENGTH.length - 1 && within >= LENGTH[which]) {
 			within -= LENGTH[which];
-			which++;
+			which = routineAt(seed, round, ++place);
 		}
 		routine(which, within, this.pose);
 		float left = LENGTH[which] - within;
 		if (left < BLEND) {
-			routine((which + 1) % LENGTH.length, -left, this.next);
+			int after = place + 1 < LENGTH.length ? routineAt(seed, round, place + 1) : routineAt(seed, round + 1, 0);
+			routine(after, -left, this.next);
 			float t = 1f - left / BLEND;
 			t = t * t * (3f - 2f * t);
 			for (int i = 0; i < JOINTS; i++) {

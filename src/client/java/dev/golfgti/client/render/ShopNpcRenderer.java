@@ -14,6 +14,7 @@ public class ShopNpcRenderer<T extends MobEntity> extends MobEntityRenderer<T, S
 	public ShopNpcRenderer(EntityRendererFactory.Context context, EntityModelLayer layer, boolean toolHand, String skin) {
 		super(context, new ShopNpcModel<>(context.getPart(layer), toolHand), 0.5f);
 		this.texture = GolfGti.id("textures/entity/npc/" + skin + ".png");
+		addFeature(new FaceLayer<>(this));
 	}
 
 	@Override
