@@ -44,6 +44,11 @@ public final class Solitude {
 
 	static void init() {
 		ServerTickEvents.END_WORLD_TICK.register(Solitude::tick);
+		// Nothing of one world is carried into the next
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			ALONE.clear();
+			NEXT.clear();
+		});
 	}
 
 	private static void tick(ServerWorld world) {
@@ -71,7 +76,16 @@ public final class Solitude {
 				other -> other instanceof VillagerEntity || other instanceof PlayerEntity player && !player.isSpectator()).isEmpty();
 	}
 
+	/** A toy left in the hand of one the world was shut on is put away: what she holds is saved with her, the scene is not. */
+	private static void tidy(VillagerEntity villager) {
+		ItemStack held = villager.getMainHandStack();
+		if ((held.isOf(Toys.WAND) || held.isOf(Toys.VIBRATOR)) && !ALONE.containsKey(villager)) {
+			villager.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+		}
+	}
+
 	private static boolean may(ServerWorld world, VillagerEntity villager, long now) {
+		tidy(villager);
 		return Person.female(villager) && !villager.isBaby() && villager.isAlive() && !Intimacy.busy(villager) && !villager.isSleeping() && !Holdup.cowed(villager)
 				&& !villager.hasCustomer() && villager.getMainHandStack().isEmpty() && NEXT.getOrDefault(villager.getUuid(), 0L) <= now && atHome(world, villager)
 				&& alone(world, villager);
