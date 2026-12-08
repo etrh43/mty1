@@ -261,6 +261,36 @@ public final class Intimacy {
 		/** Where the man of the two turns his head to, until the scene's age is this: caught watching. */
 		Vec3d glanceAt;
 		int glanceUntil;
+		/** The position last asked for, or -1; whether it is foreplay, and the ticks of that there have been. */
+		int position = -1;
+		boolean fore;
+		int warmth;
+		int askedWarm;
+		boolean warmed;
+		boolean rushed;
+		/** The other is to lead in the acts that can be turned round, and does in the one now on: the two change places. */
+		boolean reverse;
+		boolean swapped;
+		/** A toy in use ({@link Toybox#VIBRATOR}, {@link Toybox#WAND}), as the act itself or beside another. */
+		int toy;
+		boolean toyAlong;
+		/** Lines the other has said, and whether the one for lying together after has been. */
+		int said;
+		boolean afterSaid;
+	}
+
+	/** Whether the two have changed places in the stage now on: never while they lie together after. */
+	private static boolean swapped(Scene scene) {
+		return scene.swapped && !scene.solo && !(scene.rest && scene.stage >= scene.stages.size() - 1);
+	}
+
+	/** Whoever has the first pose of the stage, and whoever has the second. */
+	private static LivingEntity first(Scene scene) {
+		return swapped(scene) ? scene.hers : scene.his;
+	}
+
+	private static LivingEntity second(Scene scene) {
+		return swapped(scene) ? scene.his : scene.hers;
 	}
 
 	/** A scene in which they are undressed, as another may see it: who, and where. */
@@ -497,6 +527,11 @@ for (LivingEntity each : List.of(his, hers)) {
 		scene.spent = false;
 		scene.edging = false;
 		scene.granted = false;
+		scene.swapped = false;
+		scene.fore = false;
+		scene.position = -1;
+		scene.toy = Toybox.NONE;
+		scene.toyAlong = false;
 		scene.his.removeAttached(CLIMAX);
 		scene.hers.removeAttached(CLIMAX);
 	}
@@ -768,6 +803,10 @@ for (LivingEntity each : List.of(his, hers)) {
 			player.sendMessage(Text.translatable("message.golfgti.kink_bound_acts"), true);
 			return;
 		}
+		if (Foreplay.isPosition(position) || Toybox.isPosition(position)) {
+			extra(player, scene, position);
+			return;
+		}
 		// Only the player's own scene with a grown dancer or villager, and not once the end of it has begun to build
 		if (scene == null || scene.hole != HoleActs.position(position) || !scene.choice || scene.his != player || scene.stage < 0 || scene.stage >= scene.stages.size() - 1 || scene.risen
 				|| !(scene.hers instanceof DancerEntity || scene.hers instanceof VillagerEntity) || scene.hers.isBaby() || !scene.undress) {
@@ -776,17 +815,11 @@ for (LivingEntity each : List.of(his, hers)) {
 		if (scene.hers instanceof VillagerEntity villager && !Will.allows(player, villager, position)) {
 			return;
 		}
-		int ticks = scene.left;
-		for (int i = scene.stage + 1; i < scene.stages.size() - 1; i++) {
-			ticks += scene.stages.get(i).ticks();
+		if (!warmEnough(player, scene, position)) {
+			return;
 		}
 		// The time added for the climax is added again to what is chosen, not spent
-		if (scene.finale >= scene.stage) {
-			ticks -= Pace.EXTRA;
-		}
-		if (scene.play) {
-			ticks = Math.min(ticks, PLAY_ACT);
-		}
+		int ticks = remaining(scene);
 		if (ticks < 20) {
 			return;
 		}
@@ -828,9 +861,228 @@ for (LivingEntity each : List.of(his, hers)) {
 		if (scene.hers instanceof VillagerEntity villager) {
 			Will.chose(player, villager, position);
 		}
+		scene.position = position;
+		scene.fore = false;
+		scene.toy = Toybox.NONE;
+		scene.toyAlong = false;
+		scene.swapped = scene.reverse && Toybox.reversible(position);
 		arrange(scene);
 		scene.stage = -1;
 		scene.left = 0;
+	}
+
+	/** The time a scene has left for its acts, as an act chosen now may have it; under a second there is none. */
+	private static int remaining(Scene scene) {
+		int ticks = scene.left;
+		for (int i = scene.stage + 1; i < scene.stages.size() - 1; i++) {
+			ticks += scene.stages.get(i).ticks();
+		}
+		if (scene.finale >= scene.stage) {
+			ticks -= Pace.EXTRA;
+		}
+		return scene.play ? Math.min(ticks, PLAY_ACT) : ticks;
+	}
+
+	/**
+	 * Asked for an act before there has been enough of what comes first: a villager says so once, and the act is not
+	 * begun; asked again it is, and they think the less of the player for it. One who has had enough is pleased.
+	 */
+	private static boolean warmEnough(ServerPlayerEntity player, Scene scene, int position) {
+		if (!Foreplay.wanted(position) || !(scene.hers instanceof VillagerEntity villager)) {
+			return true;
+		}
+		int nature = Foreplay.nature(Person.bits(villager));
+		switch (Foreplay.answer(nature, scene.warmth, scene.askedWarm)) {
+			case ASKS -> {
+				scene.askedWarm++;
+				villager.playSound(SoundEvents.ENTITY_VILLAGER_NO, 0.8f, villager.getSoundPitch());
+				player.sendMessage(Text.translatable("message.golfgti.fore_asks", villager.getDisplayName()), false);
+				return false;
+			}
+			case RUSHED -> {
+				if (!scene.rushed) {
+					scene.rushed = true;
+					Courtship.like(villager, player, -2);
+					player.sendMessage(Text.translatable("message.golfgti.fore_rushed", villager.getDisplayName()), true);
+				}
+			}
+			default -> {
+				if (!scene.warmed && Foreplay.needs(nature) > 0) {
+					scene.warmed = true;
+					Will.pleased(villager);
+					Courtship.like(villager, player, 1);
+				}
+			}
+		}
+		return true;
+	}
+
+	/** Foreplay, a toy, a plug, or who leads: asked for at the menu of positions, in the player's own scene with a grown dancer or villager. */
+	private static void extra(ServerPlayerEntity player, Scene scene, int position) {
+		if (scene == null || scene.hole || scene.solo || !scene.choice || scene.his != player || scene.stage < 0 || scene.stage >= scene.stages.size() - 1 || scene.risen
+				|| !(scene.hers instanceof DancerEntity || scene.hers instanceof VillagerEntity) || scene.hers.isBaby() || !scene.undress) {
+			return;
+		}
+		LivingEntity hers = scene.hers;
+		int bits = Person.bits(hers);
+		Stage now = scene.stages.get(scene.stage);
+		switch (position) {
+			case Toybox.REVERSE -> {
+				if (!(hers instanceof VillagerEntity)) {
+					player.sendMessage(Text.translatable("message.golfgti.lead_not", hers.getDisplayName()), true);
+					return;
+				}
+				if (scene.reverse) {
+					scene.reverse = false;
+					Toys.wear(hers, Toybox.STRAP, false);
+					player.sendMessage(Text.translatable("message.golfgti.lead_yours"), true);
+					return;
+				}
+				if (Toybox.taste(bits, Toybox.LEADING) == Taste.REFUSES) {
+					hers.playSound(SoundEvents.ENTITY_VILLAGER_NO, 0.8f, hers.getSoundPitch());
+					player.sendMessage(Text.translatable("message.golfgti.lead_refused", hers.getDisplayName()), true);
+					return;
+				}
+				boolean strap = Toybox.needsStrap(!male(hers));
+				if (strap && !Toys.has(player, Toys.STRAP_ON)) {
+					player.sendMessage(Text.translatable("message.golfgti.lead_no_strap"), true);
+					return;
+				}
+				scene.reverse = true;
+				Toys.wear(hers, Toybox.STRAP, strap);
+				player.sendMessage(Text.translatable("message.golfgti.lead_theirs", hers.getDisplayName()), true);
+			}
+			case Toybox.PLUG -> {
+				boolean on = (hers.getAttachedOrElse(Toys.WORN, 0) & Toybox.PLUGGED) != 0;
+				if (!on && !Toys.has(player, Toys.PLUG)) {
+					player.sendMessage(Text.translatable("message.golfgti.toy_none"), true);
+					return;
+				}
+				if (!on && !takes(player, hers, Toybox.WORN)) {
+					return;
+				}
+				Toys.wear(hers, Toybox.PLUGGED, !on);
+				player.sendMessage(Text.translatable(on ? "message.golfgti.plug_out" : "message.golfgti.plug_in", hers.getDisplayName()), true);
+			}
+			case Toybox.TOY_ALONG -> {
+				if (scene.toyAlong) {
+					scene.toyAlong = false;
+					player.sendMessage(Text.translatable("message.golfgti.toy_away"), true);
+					return;
+				}
+				int toy = Toys.pick(player);
+				if (toy == Toybox.NONE) {
+					player.sendMessage(Text.translatable("message.golfgti.toy_none"), true);
+					return;
+				}
+				if (!scene.stripped || now.his() <= HAND_LEFT) {
+					player.sendMessage(Text.translatable("message.golfgti.toy_no_act"), true);
+					return;
+				}
+				if (!takes(player, hers, Toybox.USED)) {
+					return;
+				}
+				scene.toyAlong = true;
+				scene.toy = toy;
+				player.sendMessage(Text.translatable("message.golfgti.toy_along", hers.getDisplayName()), true);
+			}
+			default -> {
+				int ticks = remaining(scene);
+				if (ticks < 20) {
+					return;
+				}
+				int toy = Toybox.NONE;
+				Stage chosen;
+				if (position == Toybox.TOY_ON) {
+					toy = Toys.pick(player);
+					if (toy == Toybox.NONE) {
+						player.sendMessage(Text.translatable("message.golfgti.toy_none"), true);
+						return;
+					}
+					if (!takes(player, hers, Toybox.USED)) {
+						return;
+					}
+					chosen = handOnThem(hers, ticks);
+				} else if (position == Foreplay.KISS) {
+					chosen = kiss(ticks);
+				} else if (position == Foreplay.CARESS) {
+					chosen = new Stage(KISS, KISS, Place.FACING, 0.6, ticks);
+					if (!scene.stripped) {
+						scene.stripped = true;
+						strip(scene.his, male(scene.his));
+						strip(hers, male(hers));
+					}
+				} else {
+					chosen = new Stage(KNEEL, LYING, Place.SIDE, 0.8, ticks);
+				}
+				Stage rest = scene.stages.get(scene.stages.size() - 1);
+				if (scene.car != null) {
+					leaveCar(scene);
+					rest = asleep(100);
+				}
+				scene.stages = List.of(chosen, rest);
+				scene.position = position;
+				scene.fore = Foreplay.isPosition(position);
+				scene.toy = toy;
+				scene.toyAlong = false;
+				scene.swapped = false;
+				arrange(scene);
+				scene.stage = -1;
+				scene.left = 0;
+			}
+		}
+	}
+
+	/** Whether the other takes a toy or a plug: one who refuses it says so, one who likes it is pleased. */
+	private static boolean takes(ServerPlayerEntity player, LivingEntity hers, int what) {
+		// A dancer is at her work, and takes what is brought
+		int taste = hers instanceof VillagerEntity ? Toybox.taste(Person.bits(hers), what) : Taste.NEUTRAL;
+		if (taste == Taste.REFUSES) {
+			hers.playSound(SoundEvents.ENTITY_VILLAGER_NO, 0.8f, hers.getSoundPitch());
+			player.sendMessage(Text.translatable("message.golfgti.toy_refused", hers.getDisplayName()), true);
+			return false;
+		}
+		if (taste == Taste.LIKES && hers instanceof VillagerEntity villager) {
+			Will.pleased(villager);
+			Courtship.like(villager, player, 1);
+		}
+		return true;
+	}
+
+	/** A player alone takes a toy to it: what is heard of it. */
+	static void buzz(ServerPlayerEntity player, int toy) {
+		Scene scene = BUSY.get(player);
+		if (scene != null && scene.solo) {
+			scene.toy = toy;
+		}
+	}
+
+	/**
+	 * A villager alone on a bed near her, undressed, with a toy: nobody is with her, and nobody who passes takes it
+	 * for a scene. False if she cannot begin, or has no free bed by her.
+	 */
+	static boolean beginAlone(VillagerEntity her, int ticks, int toy, Consumer<Boolean> after) {
+		if (busy(her) || !her.isAlive() || her.isBaby() || !her.getWorld().getGameRules().getBoolean(Village.ADULT_RULE)) {
+			return false;
+		}
+		Scene scene = new Scene();
+		scene.his = her;
+		scene.hers = her;
+		scene.at = her.getPos();
+		scene.yaw = her.getBodyYaw();
+		scene.solo = true;
+		scene.undress = true;
+		scene.rooted = true;
+		scene.after = after;
+		scene.toy = toy;
+		scene.stages = List.of(new Stage(SPREAD, SPREAD, Place.FRONT, 0, ticks));
+		toBed(scene);
+		if (!scene.bed) {
+			return false;
+		}
+		SCENES.add(scene);
+		BUSY.put(her, scene);
+		return true;
 	}
 
 	/** On a bed, a dancer or a grown villager of the right temperament may ask the player to be tied to it. */
@@ -975,6 +1227,9 @@ for (LivingEntity each : List.of(his, hers)) {
 			}
 			return;
 		}
+		if (scene.toy != Toybox.NONE && scene.age % 40 == 1) {
+			sound(scene, GolfGti.TOY_BUZZ, scene.toy == Toybox.WAND ? 0.5f : 0.35f, scene.toy == Toybox.WAND ? 0.8f : 1.1f);
+		}
 		float worked = arousal(scene);
 		int every = 15 - Math.round(8 * worked);
 		if (!scene.stripped || scene.age % every != 0) {
@@ -992,9 +1247,9 @@ for (LivingEntity each : List.of(his, hers)) {
 		boolean his = stage.his() != KNEEL_LOW && stage.his() != KNEEL && stage.his() != SIXTY_UNDER && stage.his() != SIXTY_UNDER_BACK;
 		int turn = scene.his.getRandom().nextInt(6 - Math.round(3 * worked));
 		if (hers && turn < 2) {
-			sound(scene, male(scene.hers) ? GolfGti.LOVE_MOAN_M : GolfGti.LOVE_MOAN_F, 0.6f + 0.3f * worked, 1f + 0.1f * worked);
+			sound(scene, male(second(scene)) ? GolfGti.LOVE_MOAN_M : GolfGti.LOVE_MOAN_F, 0.6f + 0.3f * worked, 1f + 0.1f * worked);
 		} else if (his && turn == 2) {
-			sound(scene, male(scene.his) ? GolfGti.LOVE_MOAN_M : GolfGti.LOVE_MOAN_F, 0.5f + 0.3f * worked, 1f + 0.1f * worked);
+			sound(scene, male(first(scene)) ? GolfGti.LOVE_MOAN_M : GolfGti.LOVE_MOAN_F, 0.5f + 0.3f * worked, 1f + 0.1f * worked);
 		}
 	}
 
@@ -1106,9 +1361,9 @@ for (LivingEntity each : List.of(his, hers)) {
 			scene.risen = true;
 			scene.rise = rise;
 			scene.risingFrom = scene.age;
-			scene.his.setAttached(CLIMAX, Pace.code(world.getTime(), rise, (who & Pace.HIS) != 0, (who & Pace.HERS) != 0));
+			first(scene).setAttached(CLIMAX, Pace.code(world.getTime(), rise, (who & Pace.HIS) != 0, (who & Pace.HERS) != 0));
 			if (!scene.solo) {
-				scene.hers.setAttached(CLIMAX, Pace.code(world.getTime(), rise, (who & Pace.HERS) != 0, (who & Pace.HIS) != 0));
+				second(scene).setAttached(CLIMAX, Pace.code(world.getTime(), rise, (who & Pace.HERS) != 0, (who & Pace.HIS) != 0));
 			}
 		}
 		int c = tau - rise;
@@ -1118,10 +1373,10 @@ for (LivingEntity each : List.of(his, hers)) {
 		if (!scene.spent && c >= 2) {
 			scene.spent = true;
 			if ((who & Pace.HIS) != 0) {
-				Arousal.climax(scene.his);
+				Arousal.climax(first(scene));
 			}
 			if ((who & Pace.HERS) != 0 && !scene.solo) {
-				Arousal.climax(scene.hers);
+				Arousal.climax(second(scene));
 			}
 		}
 		float stroke = Pace.stroke(timeOf(world), tau, rise);
@@ -1129,8 +1384,8 @@ for (LivingEntity each : List.of(his, hers)) {
 			if ((who & (side == 0 ? Pace.HIS : Pace.HERS)) == 0) {
 				continue;
 			}
-			LivingEntity body = side == 0 ? scene.his : scene.hers;
-			LivingEntity with = side == 0 ? scene.hers : scene.his;
+			LivingEntity body = side == 0 ? first(scene) : second(scene);
+			LivingEntity with = side == 0 ? second(scene) : first(scene);
 			Spot spot = side == 0 ? one : other;
 			Spot beside = side == 0 ? other : one;
 			boolean man = male(body);
@@ -1192,6 +1447,15 @@ for (LivingEntity each : List.of(his, hers)) {
 			Arousal.add(his, 2);
 			Arousal.add(hers, 2);
 		}
+		if (scene.stage >= 0 && scene.stage < scene.stages.size() - 1 && (scene.fore || scene.stages.get(scene.stage).his() <= HAND_LEFT)) {
+			scene.warmth++;
+			if (scene.fore && scene.age % 20 == 0) {
+				Arousal.add(his, Foreplay.gain(scene.position));
+			}
+		}
+		if (scene.age % 20 == 0 && !scene.risen && (scene.toy != Toybox.NONE || (hers.getAttachedOrElse(Toys.WORN, 0) & Toybox.PLUGGED) != 0)) {
+			Arousal.add(his, 1);
+		}
 		boolean entered = false;
 		if (scene.edging && ++scene.edgeAge > EDGE_MAX) {
 			scene.edging = false;
@@ -1212,9 +1476,11 @@ for (LivingEntity each : List.of(his, hers)) {
 				strip(his, male(his));
 				strip(hers, male(hers));
 			}
-			pose(his, stage.his(), scene.rooted, stage.place() == Place.UNDER ? scene.yaw + 180f : scene.yaw, pick, !male(hers));
+			LivingEntity one = first(scene);
+			LivingEntity other = second(scene);
+			pose(one, stage.his(), scene.rooted, stage.place() == Place.UNDER ? scene.yaw + 180f : scene.yaw, pick, !male(other));
 			if (!scene.solo) {
-				pose(hers, stage.hers(), scene.rooted, turned ? scene.yaw + 180f : scene.yaw, pick, !male(his));
+				pose(other, stage.hers(), scene.rooted, turned ? scene.yaw + 180f : scene.yaw, pick, !male(one));
 			}
 			// Each act has its own end to build to
 			scene.risen = false;
@@ -1222,8 +1488,8 @@ for (LivingEntity each : List.of(his, hers)) {
 			his.removeAttached(CLIMAX);
 			hers.removeAttached(CLIMAX);
 			entered = true;
-			scene.hisFrom = his.getPos();
-			scene.hersFrom = hers.getPos();
+			scene.hisFrom = one.getPos();
+			scene.hersFrom = other.getPos();
 			scene.moved = 0;
 		}
 		if (!scene.rooted) {
@@ -1249,7 +1515,9 @@ for (LivingEntity each : List.of(his, hers)) {
 		scene.moved++;
 		float hisYaw = under ? yaw + 180f : yaw;
 		float hersYaw = turned ? yaw + 180f : yaw;
-		hold(his, eased(scene, his, scene.hisFrom, first), hisYaw, entered, low);
+		LivingEntity lead = first(scene);
+		LivingEntity led = second(scene);
+		hold(lead, eased(scene, lead, scene.hisFrom, first), hisYaw, entered, low);
 		Vec3d second = switch (stage.place()) {
 			case FACING -> first.add(ahead.multiply(stage.apart()));
 			case FRONT -> scene.at.add(ahead.multiply(stage.apart()));
@@ -1257,7 +1525,7 @@ for (LivingEntity each : List.of(his, hers)) {
 			default -> scene.at.add(right.multiply(stage.apart() / 2));
 		};
 		if (!scene.solo) {
-			hold(hers, eased(scene, hers, scene.hersFrom, second), hersYaw, entered, low);
+			hold(led, eased(scene, led, scene.hersFrom, second), hersYaw, entered, low);
 		}
 		if (scene.glanceAt != null && scene.age < scene.glanceUntil && his instanceof VillagerEntity) {
 			float toward = (float) (MathHelper.atan2(scene.glanceAt.z - his.getZ(), scene.glanceAt.x - his.getX()) * MathHelper.DEGREES_PER_RADIAN) - 90f;
@@ -1276,6 +1544,25 @@ for (LivingEntity each : List.of(his, hers)) {
 			}
 		}
 		sounds(scene, stage);
+		talk(scene, stage);
+	}
+
+	/** What the other says to a player as it goes on: by what they are at, and how they take it. Not through a gag. */
+	private static void talk(Scene scene, Stage stage) {
+		if (scene.solo || !scene.undress || !(scene.his instanceof ServerPlayerEntity player) || !(scene.hers instanceof DancerEntity || scene.hers instanceof VillagerEntity)
+				|| Kink.gagged(scene.hers)) {
+			return;
+		}
+		boolean resting = stage.his() == ASLEEP;
+		if (resting ? scene.afterSaid || scene.left != stage.ticks() - 30 : !Talk.due(scene.age)) {
+			return;
+		}
+		scene.afterSaid |= resting;
+		int bits = Person.bits(scene.hers);
+		boolean liked = scene.position >= 0 && scene.position < Taste.ACTS && Taste.of(bits, scene.position) == Taste.LIKES;
+		Talk.Mood mood = Talk.mood(resting, scene.risen, scene.fore || stage.his() <= HAND_LEFT, scene.rushed && scene.said < 2, swapped(scene),
+				scene.toy != Toybox.NONE, liked);
+		player.sendMessage(Text.translatable(Talk.key(mood, bits, scene.said++), scene.hers.getDisplayName()), false);
 	}
 
 	/** The ticks the two take to go from the places of one stage to those of the next. */
@@ -1334,6 +1621,8 @@ for (LivingEntity each : List.of(his, hers)) {
 		scene.hers.removeAttached(POSE);
 		scene.his.removeAttached(TIED);
 		scene.hers.removeAttached(TIED);
+		scene.his.removeAttached(Toys.WORN);
+		scene.hers.removeAttached(Toys.WORN);
 		Kink.sceneEnded(scene.his, scene.hers);
 		if (scene.undress) {
 			dress(scene.his, scene.hisCostume);
@@ -1341,7 +1630,7 @@ for (LivingEntity each : List.of(his, hers)) {
 		}
 		// Left one inside the other, a step apart
 		LivingEntity moved = scene.hers instanceof ServerPlayerEntity ? scene.his : scene.hers;
-		if (scene.rooted && !(moved instanceof ServerPlayerEntity) && scene.his.isAlive() && scene.hers.isAlive()
+		if (scene.rooted && !scene.solo && !(moved instanceof ServerPlayerEntity) && scene.his.isAlive() && scene.hers.isAlive()
 				&& scene.his.squaredDistanceTo(scene.hers) < 0.8 * 0.8) {
 			LivingEntity other = moved == scene.his ? scene.hers : scene.his;
 			float rad = scene.yaw * MathHelper.RADIANS_PER_DEGREE;

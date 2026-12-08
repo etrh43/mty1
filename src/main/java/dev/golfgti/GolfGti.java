@@ -263,6 +263,7 @@ public class GolfGti implements ModInitializer {
 	public static final SoundEvent HORN_CLASSIC = sound("horn_classic");
 	public static final SoundEvent AIR_BRAKE = sound("air_brake");
 	public static final SoundEvent LOVE_KISS = sound("love_kiss");
+	public static final SoundEvent TOY_BUZZ = sound("toy_buzz");
 	public static final SoundEvent LOVE_BREATH = sound("love_breath");
 	public static final SoundEvent LOVE_MOAN_F = sound("love_moan_f");
 	public static final SoundEvent LOVE_MOAN_M = sound("love_moan_m");

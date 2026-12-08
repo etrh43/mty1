@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "LSL",
+  " L "
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:leather"
+  },
+  "S": {
+   "item": "minecraft:slime_ball"
+  }
+ },
+ "result": {
+  "id": "golfgti:strap_on",
+  "count": 1
+ }
+}

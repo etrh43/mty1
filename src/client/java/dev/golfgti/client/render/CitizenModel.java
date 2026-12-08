@@ -376,6 +376,14 @@ public class CitizenModel extends BipedEntityModel<VillagerEntity> {
 		matrices.pop();
 	}
 
+	/** To where a strap-on is worn: at the front of the pelvis, standing out as a roused man's sex does. One model unit is a sixteenth. */
+	public void toStrap(MatrixStack matrices) {
+		this.body.rotate(matrices);
+		this.pelvis.rotate(matrices);
+		matrices.translate(0f, SEX_Y / 16f, (SEX_Z - 1f) / 16f);
+		matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotation(FolkPose.ERECT));
+	}
+
 	@Override
 	public void setArmAngle(Arm arm, MatrixStack matrices) {
 		// What is held is in the hand, at the end of the forearm: turned about the elbow

@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "S",
+  "S",
+  "N"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:slime_ball"
+  },
+  "N": {
+   "item": "minecraft:iron_nugget"
+  }
+ },
+ "result": {
+  "id": "golfgti:plug",
+  "count": 1
+ }
+}

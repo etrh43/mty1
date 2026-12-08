@@ -34,6 +34,7 @@ public class CitizenRenderer extends MobEntityRenderer<VillagerEntity, CitizenMo
 		addFeature(new JobLayer(this));
 		addFeature(new BodyLayer(this));
 		addFeature(new FaceLayer<>(this));
+		addFeature(new StrapLayer(this, context.getItemRenderer()));
 		addFeature(new HeldItemFeatureRenderer<>(this, context.getHeldItemRenderer()));
 	}
 
@@ -78,6 +79,30 @@ public class CitizenRenderer extends MobEntityRenderer<VillagerEntity, CitizenMo
 			}
 			BodyDetail.draw(vertexConsumers, dev.golfgti.village.Body.of(villager), CitizenModel.look(villager).female(),
 					(buffer, color) -> getContextModel().render(matrices, buffer, light, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, color));
+		}
+	}
+
+	/** The strap-on a woman wears to lead: the item itself, set at her hips. */
+	private static final class StrapLayer extends FeatureRenderer<VillagerEntity, CitizenModel> {
+		private final net.minecraft.client.render.item.ItemRenderer items;
+		private final net.minecraft.item.ItemStack strap = new net.minecraft.item.ItemStack(dev.golfgti.village.Toys.STRAP_ON);
+
+		StrapLayer(FeatureRendererContext<VillagerEntity, CitizenModel> context, net.minecraft.client.render.item.ItemRenderer items) {
+			super(context);
+			this.items = items;
+		}
+
+		@Override
+		public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, VillagerEntity villager, float limbAngle, float limbDistance,
+				float tickDelta, float animationProgress, float headYaw, float headPitch) {
+			if (villager.isBaby() || villager.isInvisible() || !dev.golfgti.village.Toys.strapped(villager) || !Holdup.bare(villager)) {
+				return;
+			}
+			matrices.push();
+			getContextModel().toStrap(matrices);
+			this.items.renderItem(this.strap, net.minecraft.client.render.model.json.ModelTransformationMode.NONE, light, net.minecraft.client.render.OverlayTexture.DEFAULT_UV,
+					matrices, vertexConsumers, villager.getWorld(), villager.getId());
+			matrices.pop();
 		}
 	}
 
