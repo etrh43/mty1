@@ -19,7 +19,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", 
 DATA_VERSION = 3955  # 1.21.1
 
 # name of the structure template -> its size
-SIZES = {"bank": (17, 12, 13), "dealership": (17, 12, 13), "customs": (16, 12, 13), "vanilla_unicorn": (17, 12, 13), "vanilla_unicorn_vip": (17, 4, 13)}
+SIZES = {"gun_shop": (17, 12, 13), "bank": (17, 12, 13), "dealership": (17, 12, 13), "customs": (16, 12, 13), "vanilla_unicorn": (17, 12, 13), "vanilla_unicorn_vip": (17, 4, 13)}
 # A cellar's template is placed this far below its building's (Village.CELLAR_DEPTH); its plan is written in the building's heights
 DEPTH = {"vanilla_unicorn_vip": 4}
 
@@ -325,6 +325,79 @@ def bank(pal):
     for slot, x, z in ((1, 11.5, 5.5), (2, 5.5, 4.5)):
         p.entities.append((x, 1, z, {"id": "golfgti:bank_guard", "PersistenceRequired": Byte(1), "Rotation": nbtio.Typed(5, [Float(90.0), Float(0.0)]),
                                      "Slot": Byte(slot)}))
+    return p
+
+
+def gun_shop(pal):
+    """The gun shop: a barred front under its sign, a sales room with pistols under glass along the counter and long guns racked
+    on the walls over shelves of ammunition, the gunsmith behind the counter, and through a door at the back a range of three
+    lanes: a bench to shoot from, targets on stands, a wall of stone to stop what goes through them."""
+    p = Plan("gun_shop", pal)
+    b = BANK[pal["village"]]
+    X0, X1, Z0, Z1 = 3, 15, 1, 11
+    BACKSTOP = "minecraft:polished_deepslate"
+    forecourt(p, 2, 12)
+    # the shell: masonry on a footing, framed at the corners
+    p.fill(X0, X1, 0, 0, Z0, Z1, pal["base"])
+    p.fill(X0, X1, 1, 4, Z0, Z0, b["stone"]); p.fill(X0, X1, 1, 4, Z1, Z1, b["stone"])
+    p.fill(X0, X0, 1, 4, Z0, Z1, b["stone"]); p.fill(X1, X1, 1, 4, Z0, Z1, b["stone"])
+    for x, z in ((X0, Z0), (X0, Z1), (X1, Z0), (X1, Z1)):
+        p.log(x, 1, 4, z)
+    p.clear(X0 + 1, X1 - 1, 1, 4, Z0 + 1, Z1 - 1)
+    # the front: the door between two shop windows behind bars, a band of trim, the sign, a lamp on a post either side
+    p.door(X0, 1, 6, "west")
+    for z in (3, 4, 8, 9):
+        for y in (2, 3):
+            p.put(X0, y, z, "minecraft:iron_bars", dict(PANE, north="true", south="true"))
+    for z in range(Z0 + 1, Z1):
+        p.put(X0, 4, z, pal["trim"])
+    p.decor(2, 3, 6, "gun_shop_sign")
+    for z in (2, 10):
+        p.post(2, 1, z)
+        p.lantern(2, 2, z, False)
+    # small barred lights high in the side walls of the sales room
+    for z in (Z0, Z1):
+        for x in (5, 8):
+            p.put(x, 3, z, "minecraft:iron_bars", dict(PANE, east="true", west="true"))
+    roof(p, X0, X1, Z0, Z1, 4)
+    # the sales room: a dark floor with a lighter walk from the door to the counter
+    for x in range(4, 9):
+        for z in range(2, 11):
+            p.put(x, 0, z, pal["floor"] if z in (5, 6, 7) else b["dark"])
+    p.fill(9, 10, 0, 0, 2, 10, pal["counter"])
+    # the counter: glass cases of pistols from wall to wall but for the way through at the north end
+    for z in range(3, 10):
+        p.decor(8, 1, z, "gun_display_case", "west")
+    p.put(8, 1, 10, pal["counter"])
+    p.lantern(8, 2, 10, False)
+    # behind it, against the wall of the range: ammunition on the shelves, long guns on the racks over them
+    p.fill(11, 11, 1, 4, 2, 10, b["stone"])
+    for z in range(4, 10):
+        p.decor(10, 1, z, "ammo_shelf", "west")
+        p.decor(10, 2, z, "gun_rack", "west")
+        p.decor(10, 3, z, "gun_rack", "west")
+    # more racks along the side walls where the customers stand, a barrel of oddments in each corner by the door
+    for x in (5, 6, 7):
+        p.decor(x, 2, 2, "gun_rack", "south")
+        p.decor(x, 2, 10, "gun_rack", "north")
+    for z in (2, 10):
+        p.put(4, 1, z, "minecraft:barrel", {"facing": "up", "open": "false"})
+    for x, z in ((6, 4), (6, 8), (9, 6)):
+        p.lantern(x, 4, z, True)
+    # the door to the range, at the north end of the wall behind the counter
+    p.door(11, 1, 3, "west", hinge="right")
+    # the range: a firing line with a bench across it, three lanes, targets before a wall that stops what is shot at them
+    p.fill(12, 14, 0, 0, 2, 10, "minecraft:smooth_stone")
+    p.fill(12, 14, 1, 4, 10, 10, BACKSTOP)
+    for x in (12, 13, 14):
+        p.put(x, 1, 4, pal["slab"], {"type": "top", "waterlogged": "false"})
+        p.decor(x, 1, 9, "range_target", "north")
+        p.put(x, 0, 9, "minecraft:gravel")
+    p.put(13, 0, 3, b["dark"])
+    for z in (3, 7):
+        p.lantern(13, 4, z, True)
+    p.jigsaw()
+    p.npc("gunsmith", 9.5, 1, 6.5, 90.0)
     return p
 
 
@@ -686,7 +759,7 @@ def main():
     for vtype, pal in PALETTES.items():
         d = os.path.join(OUT, vtype)
         os.makedirs(d, exist_ok=True)
-        for name, build in (("bank", bank), ("dealership", dealership), ("customs", customs), ("vanilla_unicorn", vanilla_unicorn)):
+        for name, build in (("bank", bank), ("gun_shop", gun_shop), ("dealership", dealership), ("customs", customs), ("vanilla_unicorn", vanilla_unicorn)):
             plan = build(pal)
             with open(os.path.join(d, name + ".nbt"), "wb") as f:
                 f.write(nbtio.dumps(plan.to_nbt()))

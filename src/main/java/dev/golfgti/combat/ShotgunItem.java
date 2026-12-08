@@ -319,6 +319,11 @@ public class ShotgunItem extends Item {
 
 	/** One shot let off: report is what it sounds like, barrel how far in front of the eye the muzzle is. */
 	static void fire(ServerWorld world, ServerPlayerEntity player, Shotgun.Shell shell, net.minecraft.sound.SoundEvent report, double barrel) {
+		fire(world, player, shell, report, barrel, 0f);
+	}
+
+	/** The same, from a gun that wanders this many degrees more than the hands alone make it: a burst running away. */
+	static void fire(ServerWorld world, ServerPlayerEntity player, Shotgun.Shell shell, net.minecraft.sound.SoundEvent report, double barrel, float loose) {
 		dev.golfgti.crime.Law.gunfire(world, player);
 		Random random = world.random;
 		Vec3d eye = player.getEyePos();
@@ -329,7 +334,7 @@ public class ShotgunItem extends Item {
 
 		// The gun is not a line drawn from the eye: where it points wanders with the one who holds it
 		boolean aimed = player.isUsingItem() && player.getActiveItem() == player.getMainHandStack();
-		float wander = aimed ? 0.25f : 1.3f;
+		float wander = (aimed ? 0.25f : 1.3f) + (aimed ? 0.5f : 1f) * loose;
 		if (player.isSprinting()) {
 			wander += 2.2f;
 		}

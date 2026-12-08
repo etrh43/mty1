@@ -63,7 +63,7 @@ public final class Village {
 	static final Logger LOGGER = LoggerFactory.getLogger("golfgti/village");
 	/** The village types the buildings are made for: their directory under data/golfgti/structure/village. */
 	public static final String[] TYPES = Cellars.TYPES;
-	public static final String[] BUILDINGS = {"dealership", "customs", "vanilla_unicorn", "bank"};
+	public static final String[] BUILDINGS = {"dealership", "customs", "vanilla_unicorn", "bank", "gun_shop"};
 	/** Weight in a house pool whose vanilla entries add up to about 70 to 90. */
 	public static final int WEIGHT = 4;
 	/** The pool elements of the buildings, by identity, with the building each one is. Replaced whole at server start. */
@@ -233,6 +233,7 @@ public final class Village {
 		Play.init();
 		Kink.init();
 		Toys.init();
+		GunShop.init();
 		Solitude.init();
 		BodyChoice.init();
 		Filming.init();
@@ -296,7 +297,7 @@ public final class Village {
 				}
 			}
 			access.golfgti$setElementCounts(counts);
-			LOGGER.info("Added the dealership, the Golf Customs workshop, the Vanilla Unicorn and the bank to village/{}/houses (weight {} each)", type, WEIGHT);
+			LOGGER.info("Added the dealership, the Golf Customs workshop, the Vanilla Unicorn, the bank and the gun shop to village/{}/houses (weight {} each)", type, WEIGHT);
 		}
 		for (String type : TYPES) {
 			String club = GolfGti.id("village/" + type + "/vanilla_unicorn").toString();

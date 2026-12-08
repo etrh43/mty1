@@ -43,6 +43,10 @@ public class GolfGtiClient implements ClientModInitializer {
 		EntityModelLayerRegistry.registerModelLayer(ShopNpcModel.MECHANIC, ShopNpcModel::mechanic);
 		EntityRendererRegistry.register(Village.CAR_DEALER, context -> new ShopNpcRenderer<>(context, ShopNpcModel.DEALER, false, "car_dealer"));
 		EntityRendererRegistry.register(Village.GARAGE_MECHANIC, context -> new ShopNpcRenderer<>(context, ShopNpcModel.MECHANIC, true, "garage_mechanic"));
+		EntityRendererRegistry.register(dev.golfgti.village.GunShop.GUNSMITH, context -> new ShopNpcRenderer<>(context, ShopNpcModel.MECHANIC, true, "gunsmith"));
+		for (net.minecraft.block.Block fitting : dev.golfgti.village.GunShop.BLOCKS) {
+			net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(fitting, net.minecraft.client.render.RenderLayer.getCutout());
+		}
 		EntityModelLayerRegistry.registerModelLayer(ShopNpcModel.BARTENDER, ShopNpcModel::bartender);
 		EntityModelLayerRegistry.registerModelLayer(dev.golfgti.client.render.LawmanModel.LAYER, dev.golfgti.client.render.LawmanModel::data);
 		EntityRendererRegistry.register(dev.golfgti.crime.Law.GUARD, dev.golfgti.client.render.LawmanRenderer::new);

@@ -13,7 +13,11 @@ public class ShellItem extends Item {
 	public final Shotgun.Shell shell;
 
 	public ShellItem(Shotgun.Shell shell) {
-		super(new Item.Settings().maxCount(25));
+		this(shell, 25);
+	}
+
+	public ShellItem(Shotgun.Shell shell, int stack) {
+		super(new Item.Settings().maxCount(stack));
 		this.shell = shell;
 	}
 

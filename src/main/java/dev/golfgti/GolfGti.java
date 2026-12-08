@@ -143,6 +143,29 @@ public class GolfGti implements ModInitializer {
 	public static final Item SLUG_SHELL = Registry.register(Registries.ITEM, id("slug_shell"), new dev.golfgti.combat.ShellItem(dev.golfgti.combat.Shotgun.Shell.SLUG));
 	public static final Item REVOLVER = Registry.register(Registries.ITEM, id("revolver"), new dev.golfgti.combat.RevolverItem());
 	public static final Item REVOLVER_ROUND = Registry.register(Registries.ITEM, id("revolver_round"), new dev.golfgti.combat.ShellItem(dev.golfgti.combat.Shotgun.Shell.MAGNUM));
+	public static final Item ROUND_9MM = Registry.register(Registries.ITEM, id("round_9mm"), new dev.golfgti.combat.ShellItem(dev.golfgti.combat.Shotgun.Shell.NINE, 64));
+	public static final Item ROUND_556 = Registry.register(Registries.ITEM, id("round_556"), new dev.golfgti.combat.ShellItem(dev.golfgti.combat.Shotgun.Shell.FIVE_FIVE_SIX, 64));
+	public static final Item ROUND_762 = Registry.register(Registries.ITEM, id("round_762"), new dev.golfgti.combat.ShellItem(dev.golfgti.combat.Shotgun.Shell.SEVEN_SIX_TWO, 64));
+	public static final Item ROUND_308 = Registry.register(Registries.ITEM, id("round_308"), new dev.golfgti.combat.ShellItem(dev.golfgti.combat.Shotgun.Shell.THREE_OH_EIGHT, 25));
+	public static final Item PISTOL = Registry.register(Registries.ITEM, id("pistol"), new dev.golfgti.combat.FirearmItem(dev.golfgti.combat.Firearm.Kind.PISTOL));
+	public static final Item SMG = Registry.register(Registries.ITEM, id("smg"), new dev.golfgti.combat.FirearmItem(dev.golfgti.combat.Firearm.Kind.SMG));
+	public static final Item CARBINE = Registry.register(Registries.ITEM, id("carbine"), new dev.golfgti.combat.FirearmItem(dev.golfgti.combat.Firearm.Kind.CARBINE));
+	public static final Item ASSAULT_RIFLE = Registry.register(Registries.ITEM, id("assault_rifle"), new dev.golfgti.combat.FirearmItem(dev.golfgti.combat.Firearm.Kind.ASSAULT_RIFLE));
+	public static final Item SNIPER_RIFLE = Registry.register(Registries.ITEM, id("sniper_rifle"), new dev.golfgti.combat.FirearmItem(dev.golfgti.combat.Firearm.Kind.SNIPER_RIFLE));
+	public static final Item SAWN_OFF_SHOTGUN = Registry.register(Registries.ITEM, id("sawn_off_shotgun"), new dev.golfgti.combat.FirearmItem(dev.golfgti.combat.Firearm.Kind.SAWN_OFF));
+	/** The guns of {@link dev.golfgti.combat.Firearm}, each by its kind. */
+	public static final java.util.Map<dev.golfgti.combat.Firearm.Kind, Item> FIREARMS = firearms();
+
+	private static java.util.Map<dev.golfgti.combat.Firearm.Kind, Item> firearms() {
+		java.util.Map<dev.golfgti.combat.Firearm.Kind, Item> made = new java.util.EnumMap<>(dev.golfgti.combat.Firearm.Kind.class);
+		made.put(dev.golfgti.combat.Firearm.Kind.PISTOL, PISTOL);
+		made.put(dev.golfgti.combat.Firearm.Kind.SMG, SMG);
+		made.put(dev.golfgti.combat.Firearm.Kind.CARBINE, CARBINE);
+		made.put(dev.golfgti.combat.Firearm.Kind.ASSAULT_RIFLE, ASSAULT_RIFLE);
+		made.put(dev.golfgti.combat.Firearm.Kind.SNIPER_RIFLE, SNIPER_RIFLE);
+		made.put(dev.golfgti.combat.Firearm.Kind.SAWN_OFF, SAWN_OFF_SHOTGUN);
+		return made;
+	}
 	public static final Item MOLOTOV_ITEM = Registry.register(Registries.ITEM, id("molotov"), new dev.golfgti.combat.MolotovItem());
 	public static final Item LIGHTER = Registry.register(Registries.ITEM, id("lighter"), new dev.golfgti.item.LighterItem(new Item.Settings().maxCount(1)));
 	public static final Item DYNAMITE = Registry.register(Registries.ITEM, id("dynamite"), new dev.golfgti.combat.DynamiteItem());
@@ -213,6 +236,13 @@ public class GolfGti implements ModInitializer {
 	public static final SoundEvent SHOTGUN_DRY = sound("shotgun_dry");
 	public static final SoundEvent SHELL_DROP = sound("shell_drop");
 	public static final SoundEvent REVOLVER_FIRE = sound("revolver_fire");
+	public static final SoundEvent PISTOL_FIRE = sound("pistol_fire");
+	public static final SoundEvent SMG_FIRE = sound("smg_fire");
+	public static final SoundEvent RIFLE_FIRE = sound("rifle_fire");
+	public static final SoundEvent RIFLE_HEAVY_FIRE = sound("rifle_heavy_fire");
+	public static final SoundEvent SNIPER_FIRE = sound("sniper_fire");
+	public static final SoundEvent GUN_MAG = sound("gun_mag");
+	public static final SoundEvent RIFLE_BOLT = sound("rifle_bolt");
 	public static final SoundEvent DYNAMITE_FUSE = sound("dynamite_fuse");
 	public static final SoundEvent SHOT_IMPACT = sound("shot_impact");
 	public static final SoundEvent BODY_CRUSH = sound("body_crush");
@@ -355,6 +385,11 @@ public class GolfGti implements ModInitializer {
 				entries.add(SLUG_SHELL);
 				entries.add(REVOLVER);
 				entries.add(REVOLVER_ROUND);
+				FIREARMS.values().forEach(entries::add);
+				entries.add(ROUND_9MM);
+				entries.add(ROUND_556);
+				entries.add(ROUND_762);
+				entries.add(ROUND_308);
 				entries.add(DYNAMITE);
 				entries.add(MOLOTOV_ITEM);
 				entries.add(LIGHTER);

@@ -16,17 +16,24 @@ public final class Ballistic {
 		if (zone == Melee.Zone.TORSO && vest) {
 			// A plate stops shot and a pistol bullet outright; what is felt is the blow. A slug is not stopped so much as spread.
 			return switch (shell) {
-				case BUCKSHOT -> 0.2f;
+				case BUCKSHOT, SAWN -> 0.2f;
+				case NINE -> 0.25f;
 				case MAGNUM -> 0.3f;
-				case SLUG -> 0.5f;
+				// A rifle bullet is what a plate is for, and it only just is
+				case FIVE_FIVE_SIX -> 0.45f;
+				case SLUG, SEVEN_SIX_TWO -> 0.5f;
+				case THREE_OH_EIGHT -> 0.65f;
 			};
 		}
 		if (zone == Melee.Zone.HEAD && helmet) {
 			// A helmet is a shell against fragments: it turns a pellet, slows a bullet and does little for a slug
 			return switch (shell) {
-				case BUCKSHOT -> 0.35f;
+				case BUCKSHOT, SAWN -> 0.35f;
+				case NINE -> 0.45f;
 				case MAGNUM -> 0.5f;
+				case FIVE_FIVE_SIX, SEVEN_SIX_TWO -> 0.7f;
 				case SLUG -> 0.75f;
+				case THREE_OH_EIGHT -> 0.9f;
 			};
 		}
 		return 1f;

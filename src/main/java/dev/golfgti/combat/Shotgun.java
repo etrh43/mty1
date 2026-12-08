@@ -23,7 +23,17 @@ public final class Shotgun {
 		/** One 28 g slug at 480 m/s: it goes where the bead is and keeps its weight far longer. */
 		SLUG('s', 1, 480.0, 290.0, 30f, 0.1f, 150.0, true),
 		/** Not a shell: the {@link Revolver}'s .357 cartridge, one 10 g bullet at 440 m/s. It goes through a limb and breaks it, but takes nothing off. */
-		MAGNUM('m', 1, 440.0, 210.0, 13f, 0.22f, 120.0, false);
+		MAGNUM('m', 1, 440.0, 210.0, 13f, 0.22f, 120.0, false),
+		/** The 9 mm pistol cartridge of the {@link Firearm}s: an 8 g bullet at 360 m/s, three of which a magnum does in two. */
+		NINE('9', 1, 360.0, 150.0, 7.5f, 0.3f, 90.0, false),
+		/** 5.56 mm: 4 g at 900 m/s. Light and very fast: flat out to where a pistol has long fallen short. */
+		FIVE_FIVE_SIX('5', 1, 900.0, 330.0, 11f, 0.13f, 260.0, false),
+		/** 7.62 mm short: 8 g at 715 m/s. Slower than the 5.56 and harder where it lands. */
+		SEVEN_SIX_TWO('7', 1, 715.0, 300.0, 14f, 0.2f, 240.0, false),
+		/** .308: 11 g at 820 m/s from a long barrel. It goes where the cross-hairs are and does what a slug does. */
+		THREE_OH_EIGHT('3', 1, 820.0, 620.0, 32f, 0.03f, 400.0, true),
+		/** The buckshot shell from two sawn barrels: slower, and scattered three times as wide. */
+		SAWN('w', 9, 340.0, 110.0, 3.2f, 1.5f, 40.0, true);
 
 		public final char code;
 		public final int pellets;
